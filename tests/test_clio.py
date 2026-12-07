@@ -11,9 +11,12 @@ from argparse import ArgumentParser
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from io import StringIO
+from pathlib import Path
 from typing import Literal
 
+from md2conf.__main__ import get_parser
 from md2conf.clio import add_arguments, boolean_option, composite_option, function_option, get_options, value_option
+from md2conf.options import ProcessorOptions
 
 
 @dataclass
@@ -53,6 +56,18 @@ class FlatOptions(Options):
 
 
 class TestCommandLine(unittest.TestCase):
+    def test_version_message(self) -> None:
+        message = "test"
+        args = get_parser().parse_args(["index.md", "--version-message", message])
+        version_message = get_options(args, ProcessorOptions).version_message
+
+        assert version_message is not None
+        self.assertEqual(version_message(Path("index.md")), message)
+
+    def test_default_version_message(self) -> None:
+        args = get_parser().parse_args(["index.md"])
+        self.assertIsNone(get_options(args, ProcessorOptions).version_message)
+
     def test_hierarchical(self) -> None:
         parser = ArgumentParser()
         add_arguments(parser, NestedOptions)

@@ -223,7 +223,7 @@ class _OptionTreeVisitor:
         self.parser.add_argument(
             self._get_arg_name(arg_name),
             dest=self._get_field_name(field.name),
-            default=lambda: field.default,
+            default=field.default,
             type=parse_constant,
             help=help_text,
             metavar=metavar,
