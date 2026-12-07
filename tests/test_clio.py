@@ -7,21 +7,24 @@ Copyright 2022-2026, Levente Hunyadi
 """
 
 import unittest
+from abc import ABC, abstractmethod
 from argparse import ArgumentParser
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date, datetime, time, timezone
 from io import StringIO
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal, NewType
 
-from md2conf.clio import add_arguments, boolean_option, composite_option, function_option, get_options, value_option
+from md2conf.clio import ConstantCapture, TypeConverter, add_arguments, boolean_option, composite_option, function_option, get_options, value_option
 
 
 @dataclass
 class CompositeOption:
-    int_val: int = field(default=12, metadata=value_option("Help text for integer option."))
+    int_val: int = field(default=12, metadata=value_option("Help text for required integer option."))
     optional_int_val: int | None = field(default=None, metadata=value_option("Help text for integer option."))
-    str_val: str = field(default="string", metadata=value_option("Help text for string option."))
-    func_val: Callable[[int], int] = field(default=lambda x: x, metadata=function_option("Help text for function option."))
+    str_val: str = field(default="string", metadata=value_option("Help text for required string option."))
+    optional_date_val: date | None = field(default=None, metadata=value_option("Help text for date option."))
     literal_val: Literal["one", "two", "three"] = field(
         default="two",
         metadata=value_option("Help text for choice option."),
@@ -52,7 +55,92 @@ class FlatOptions(Options):
     flat: CompositeOption = field(default_factory=CompositeOption, metadata=composite_option(flatten=True))
 
 
+@dataclass
+class FunctionOptions:
+    bool_func: Callable[[bool], bool] = field(default=lambda x: x, metadata=function_option("Help text for required bool function option."))
+    int_func: Callable[[int], int] = field(default=lambda x: x, metadata=function_option("Help text for required int function option."))
+    date_func: Callable[[str], date] | None = field(default=None, metadata=function_option("Help text for date function option."))
+    complex_func: Callable[[str], bool] | None = field(default=None, metadata=function_option("Help text for complex function option."))
+
+
+_CONVERSIONS: list[tuple[type[Any], str, Any]] = [
+    (bool, "False", False),
+    (bool, "1", True),
+    (complex, "1+2j", complex(1, 2)),
+    (date, "1989-10-23", date(1989, 10, 23)),
+    (time, "12:34:56T+00:00", time(12, 34, 56, tzinfo=timezone.utc)),
+    (datetime, "1989-10-23T12:34:56", datetime(1989, 10, 23, 12, 34, 56)),
+    (float, "1.5", 1.5),
+    (int, "23", 23),
+    (str, "text", "text"),
+    (Path, "path/to/file", Path("path/to/file")),
+]
+
+
 class TestCommandLine(unittest.TestCase):
+    def test_type_converter(self) -> None:
+        for target_type, value, expected in _CONVERSIONS:
+            with self.subTest(target_type=target_type):
+                converter = TypeConverter(target_type)
+                self.assertEqual(converter(value), expected)
+
+    def test_type_converter_rejects_invalid_types(self) -> None:
+        class NoArgument:
+            def __init__(self) -> None:
+                pass
+
+        class TwoArguments:
+            def __init__(self, value: str, other: str) -> None:
+                pass
+
+        class KeywordOnly:
+            def __init__(self, *, value: str) -> None:
+                pass
+
+        class Abstract(ABC):
+            @abstractmethod
+            def method(self) -> None:
+                pass
+
+        for target_type in (
+            None,
+            Any,
+            Literal["x"],
+            int | str,
+            list[int],
+            Callable[[str], int],
+            NoArgument,
+            TwoArguments,
+            KeywordOnly,
+            Abstract,
+            bytes,
+            bytearray,
+            memoryview,
+            range,
+            type,
+        ):
+            with self.subTest(target_type=target_type), self.assertRaises(TypeError):
+                TypeConverter(target_type)
+
+    def test_type_converter_custom_types(self) -> None:
+        class Custom:
+            def __init__(self, value: str) -> None:
+                self.value = value
+
+        self.assertEqual(TypeConverter(Custom)("text").value, "text")
+        self.assertEqual(TypeConverter(NewType("Text", str))("text"), "text")
+        with self.assertRaises(ValueError):
+            TypeConverter(int)("text")
+
+    def test_constant_capture(self) -> None:
+        for return_type, value, expected in _CONVERSIONS:
+            with self.subTest(return_type=return_type):
+                capture = ConstantCapture(str, return_type)
+                self.assertEqual(capture(value)("ignored"), expected)
+
+        with self.assertRaises(ValueError):
+            ConstantCapture(str, bool)("not-a-boolean")
+
     def test_hierarchical(self) -> None:
         parser = ArgumentParser()
         add_arguments(parser, NestedOptions)
@@ -65,7 +153,6 @@ class TestCommandLine(unittest.TestCase):
         self.assertIn("--bool-flag", text)
         self.assertIn("--no-bool-flag", text)
         self.assertIn("--nested-str-val", text)
-        self.assertIn("--nested-func-val", text)
         self.assertIn("--nested-int-val INT", text)
 
         args = parser.parse_args(
@@ -73,7 +160,7 @@ class TestCommandLine(unittest.TestCase):
                 "--nested-int-val=23",
                 "--nested-optional-int-val=45",
                 "--nested-str-val=text",
-                "--nested-func-val=67",
+                "--nested-optional-date-val=1989-10-23",
                 "--nested-literal-val=three",
                 "--bool-flag",
             ]
@@ -84,9 +171,7 @@ class TestCommandLine(unittest.TestCase):
         self.assertEqual(options.nested.int_val, 23)
         self.assertEqual(options.nested.optional_int_val, 45)
         self.assertEqual(options.nested.str_val, "text")
-        self.assertTrue(callable(options.nested.func_val))
-        self.assertEqual(options.nested.func_val(0), 67)
-        self.assertEqual(options.nested.func_val(89), 67)
+        self.assertEqual(options.nested.optional_date_val, date(1989, 10, 23))
         self.assertEqual(options.nested.literal_val, "three")
         self.assertEqual(options.nested.untracked_val, "untracked")
 
@@ -120,6 +205,31 @@ class TestCommandLine(unittest.TestCase):
         self.assertEqual(options.flat.str_val, "text")
         self.assertEqual(options.flat.literal_val, "three")
         self.assertEqual(options.flat.untracked_val, "untracked")
+
+    def test_function(self) -> None:
+        parser = ArgumentParser()
+        add_arguments(parser, FunctionOptions)
+
+        args = parser.parse_args(
+            [
+                "--bool-func=true",
+                "--int-func=12",
+                "--date-func=1989-10-23",
+            ]
+        )
+        options = get_options(args, FunctionOptions)
+
+        self.assertTrue(callable(options.bool_func))
+        self.assertEqual(options.bool_func(True), True)
+        self.assertEqual(options.bool_func(False), True)
+        self.assertTrue(callable(options.int_func))
+        self.assertEqual(options.int_func(0), 12)
+        self.assertEqual(options.int_func(2026), 12)
+        self.assertTrue(callable(options.date_func))
+        self.assertIsNotNone(options.date_func)
+        if options.date_func is not None:
+            self.assertEqual(options.date_func("ignore"), date(1989, 10, 23))
+        self.assertIsNone(options.complex_func)
 
 
 if __name__ == "__main__":

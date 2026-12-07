@@ -6,10 +6,12 @@ Copyright 2022-2026, Levente Hunyadi
 :see: https://github.com/hunyadi/md2conf
 """
 
+import inspect
 import re
 from argparse import ArgumentParser, Namespace
 from collections.abc import Callable
 from dataclasses import MISSING, Field, dataclass, fields, is_dataclass
+from datetime import date, datetime, time
 from types import NoneType, UnionType
 from typing import Any, Literal, NewType, TypeVar, Union, cast, get_args, get_origin
 
@@ -106,6 +108,13 @@ def _get_metavar(field_type: Any) -> str | None:
         return None
 
 
+def _get_type_repr(tp: Any) -> str:
+    if isinstance(tp, (NewType, type)):
+        return tp.__name__
+    else:
+        return "Any"
+
+
 # inserts underscore before capital letters that follow lowercase letters or digits
 _TITLE_TO_SNAKE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
@@ -113,6 +122,83 @@ _TITLE_TO_SNAKE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 def title_to_upper(name: str) -> str:
     snake = _TITLE_TO_SNAKE.sub("_", name)
     return snake.upper()
+
+
+class TypeConverter:
+    """
+    Converts a string to a value of the specified target type.
+
+    Built-in targets are limited to known string-compatible types. Constructor signatures are checked when available,
+    but custom constructors may still reject a string at runtime.
+    """
+
+    target_type: Any  # TypeForm[Any]
+
+    def __init__(self, target_type: Any) -> None:
+        if get_origin(target_type) is Callable:
+            raise TypeError(f"expected: non-callable as argument type; got: {target_type}")
+        elif target_type is Any or not isinstance(target_type, (type, NewType)) or inspect.isabstract(target_type):
+            raise TypeError(f"expected: concrete type as argument type; got: {target_type}")
+        elif isinstance(target_type, type) and target_type.__module__ == "builtins":
+            if target_type not in (bool, complex, dict, enumerate, float, frozenset, int, list, set, slice, str, tuple, zip):
+                raise TypeError(f"expected: built-in type accepting a string; got: {target_type}")
+        elif target_type in (date, datetime, time):
+            pass
+        else:
+            try:
+                signature = inspect.signature(target_type)
+            except (TypeError, ValueError):
+                # some extension types do not expose a constructor signature
+                pass
+            else:
+                try:
+                    signature.bind("")
+                except TypeError as exc:
+                    raise TypeError(f"expected: type accepting one positional argument; got: {target_type}") from exc
+        self.target_type = target_type
+
+    def __call__(self, value: str) -> Any:
+        target_type = self.target_type
+        if target_type is bool:
+            match value.casefold():
+                case "true" | "1":
+                    return True
+                case "false" | "0":
+                    return False
+                case _:
+                    raise ValueError(f"invalid boolean value: {value!r}")
+        elif target_type is datetime:
+            return datetime.fromisoformat(value)
+        elif target_type is date:
+            return date.fromisoformat(value)
+        elif target_type is time:
+            return time.fromisoformat(value)
+        else:
+            return target_type(value)
+
+    def __repr__(self) -> str:
+        return _get_type_repr(self.target_type)
+
+
+class ConstantCapture:
+    "Converts a string to a callable that returns that value."
+
+    param_type: Any  # TypeForm[Any]
+    return_type: Any  # TypeForm[Any]
+
+    def __init__(self, param_type: Any, return_type: Any) -> None:
+        self.param_type = param_type
+        self.return_type = return_type
+
+    def __call__(self, value: str) -> Callable[[Any], Any]:
+        converter = TypeConverter(self.return_type)
+        constant = converter(value)
+        return lambda _: constant
+
+    def __repr__(self) -> str:
+        param_type = _get_type_repr(self.param_type)
+        return_type = _get_type_repr(self.return_type)
+        return f"Callable[[{param_type}], {return_type}]"
 
 
 class _OptionTreeVisitor:
@@ -171,7 +257,7 @@ class _OptionTreeVisitor:
             self._get_arg_name(arg_name),
             dest=self._get_field_name(field.name),
             default=field.default,
-            type=field_type,
+            type=TypeConverter(field_type),
             help=help_text,
             metavar=metavar,
         )
@@ -187,7 +273,7 @@ class _OptionTreeVisitor:
             self._get_arg_name(arg_name),
             dest=self._get_field_name(field.name),
             default=field.default,
-            type=field_type,
+            type=TypeConverter(field_type),
             help=value_help_text,
             metavar=metavar,
         )
@@ -203,28 +289,29 @@ class _OptionTreeVisitor:
         )
 
     def _add_function_field(self, field: Field[Any], field_type: Any) -> None:
+        if get_origin(field_type) is not Callable:
+            raise TypeError(f"expected: `Callable[[...], R]` as argument type; got: {field_type}")
         arg_name = field.name.replace("_", "-")
         func_opt = _get_metadata(field, FunctionOption)
         help_text = func_opt.text
-        if field.default is not MISSING and field.default is not None:
-            help_text += f" (default: {field.default!s})"
-        if get_origin(field_type) is not Callable:
-            raise TypeError(f"expected: `Callable[[...], R]` as argument type; got: {field_type}")
+        default = field.default
+        if default is not MISSING and default is not None:
+            help_text += f" (default: {default!s})"
         args = get_args(field_type)
         param_types, return_type = args
         if len(param_types) != 1:
             raise TypeError(f"expected: `Callable[[T], R]` with a single parameter; got: {len(param_types)}")
+        (param_type,) = param_types
         metavar = _get_metavar(return_type)
 
-        def parse_constant(value: str) -> Callable[[Any], Any]:
-            parsed = return_type(value)
-            return lambda _: parsed
+        def return_default(_: Any) -> Any:
+            return default
 
         self.parser.add_argument(
             self._get_arg_name(arg_name),
             dest=self._get_field_name(field.name),
-            default=lambda: field.default,
-            type=parse_constant,
+            default=return_default if default is not MISSING and default is not None else field.default,
+            type=ConstantCapture(param_type, return_type),
             help=help_text,
             metavar=metavar,
         )

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, NewType
 
-from .clio import boolean_option, composite_option, nullable_option, value_option
+from .clio import boolean_option, composite_option, function_option, nullable_option, value_option
 from .extension import MarketplaceExtension as MarketplaceExtension
 from .extension import MarketplaceExtensionFactory as MarketplaceExtensionFactory
 from .options_converter import ConverterOptions
@@ -78,7 +78,7 @@ class ProcessorOptions:
     )
     version_message: Callable[[Path], str] | None = field(
         default=None,
-        metadata=value_option(
+        metadata=function_option(
             "Message to associate with each updated Confluence page version.",
         ),
     )
