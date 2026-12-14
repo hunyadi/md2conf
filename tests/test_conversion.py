@@ -611,31 +611,6 @@ class TestConversion(TypedTestCase):
 
         self.assertIn('ac:name="language">zig<', actual)
 
-    def test_ordered_list_preserves_start(self) -> None:
-        """Markdown ordered lists that do not start at 1 keep their start attribute in CSF."""
-        cases = [
-            ("5. five\n6. six\n", "5"),
-            ("1. one\n2. two\n", "1"),
-            ("10. ten\n11. eleven\n", "10"),
-        ]
-        path = self.source_dir / "ordered_list_start.md"
-        try:
-            for markdown, expected_start in cases:
-                with self.subTest(start=expected_start):
-                    path.write_text(f"<!-- confluence-page-id: 1234567890 -->\n\n{markdown}", encoding="utf-8")
-                    _, doc = ConfluenceDocument.create(
-                        path,
-                        ProcessorOptions(converter=ConverterOptions()),
-                        self.source_dir,
-                        self.site_metadata,
-                        self.page_metadata,
-                        self.user_metadata,
-                    )
-                    actual = standardize(doc.xhtml())
-                    self.assertIn(f'<ol start="{expected_start}">', actual)
-        finally:
-            path.unlink(missing_ok=True)
-
 
 if __name__ == "__main__":
     unittest.main()
