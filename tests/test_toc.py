@@ -170,7 +170,7 @@ class TestTableOfContents(TypedTestCase):
             ),
         ]
         for content, expected_headings, expected_title in cases:
-            with self.subTest(content=content[:40]):
+            with self.subTest(content=content):
                 self.assertEqual(list(headings(content.splitlines(keepends=True))), expected_headings)
                 self.assertEqual(unique_title(content), expected_title)
 
