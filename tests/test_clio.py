@@ -6,6 +6,7 @@ Copyright 2022-2026, Levente Hunyadi
 :see: https://github.com/hunyadi/md2conf
 """
 
+import sys
 import unittest
 from abc import ABC, abstractmethod
 from argparse import ArgumentParser
@@ -77,6 +78,13 @@ _CONVERSIONS: list[tuple[type[Any], str, Any]] = [
 ]
 
 
+def _create_parser() -> ArgumentParser:
+    if sys.version_info >= (3, 14):
+        return ArgumentParser(color=False)
+    else:
+        return ArgumentParser()
+
+
 class TestCommandLine(unittest.TestCase):
     def test_type_converter(self) -> None:
         for target_type, value, expected in _CONVERSIONS:
@@ -142,7 +150,7 @@ class TestCommandLine(unittest.TestCase):
             ConstantCapture(str, bool)("not-a-boolean")
 
     def test_hierarchical(self) -> None:
-        parser = ArgumentParser()
+        parser = _create_parser()
         add_arguments(parser, NestedOptions)
 
         s = StringIO()
@@ -176,7 +184,7 @@ class TestCommandLine(unittest.TestCase):
         self.assertEqual(options.nested.untracked_val, "untracked")
 
     def test_flat(self) -> None:
-        parser = ArgumentParser()
+        parser = _create_parser()
         add_arguments(parser, FlatOptions)
 
         s = StringIO()

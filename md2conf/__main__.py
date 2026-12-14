@@ -64,14 +64,17 @@ class PositionalOnlyHelpFormatter(argparse.HelpFormatter):
         return usage_str
 
 
-def get_parser() -> argparse.ArgumentParser:
+def get_parser(*, color: bool | None = None) -> argparse.ArgumentParser:
     deprecated: dict[str, Any]
     if sys.version_info >= (3, 13):
         deprecated = {"deprecated": True}
     else:
         deprecated = {}
 
-    parser = argparse.ArgumentParser(formatter_class=PositionalOnlyHelpFormatter)
+    parser_options: dict[str, Any] = {"formatter_class": PositionalOnlyHelpFormatter}
+    if color is not None and sys.version_info >= (3, 14):
+        parser_options["color"] = color
+    parser = argparse.ArgumentParser(**parser_options)
     parser.prog = os.path.basename(os.path.dirname(__file__))
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("mdpath", type=Path, nargs="+", help="Path to Markdown file or directory to convert and publish.")
@@ -134,7 +137,7 @@ def get_parser() -> argparse.ArgumentParser:
 
 
 def get_help() -> str:
-    parser = get_parser()
+    parser = get_parser(color=False)
     with StringIO() as buf:
         parser.print_help(file=buf)
         return buf.getvalue()
