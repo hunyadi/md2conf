@@ -72,7 +72,7 @@
 <ul>
   <li><p>a bullet whose text wraps onto a continuation line</p></li>
 </ul>
-<ol start="1">
+<ol start="3">
   <li><p>a numbered item that wraps onto a continuation line</p></li>
 </ol>
 <p>A plain paragraph that wraps onto a continuation line.</p>

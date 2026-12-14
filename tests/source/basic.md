@@ -71,7 +71,7 @@ Wrapped list items:
 - a bullet whose text wraps
   onto a continuation line
 
-1. a numbered item that wraps
+3. a numbered item that wraps
    onto a continuation line
 
 A plain paragraph that
