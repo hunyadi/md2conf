@@ -1729,8 +1729,10 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
 
             # <ol>...</ol>
             case "ol":
-                # Confluence adds the attribute `start` for every ordered list
-                child.set("start", "1")
+                # Confluence adds the attribute `start` for every ordered list.
+                # Preserve a non-default start from Markdown (e.g. `5. item`).
+                if child.get("start") is None:
+                    child.set("start", "1")
                 return ElementAction.RECURSE
 
             # <ul>
