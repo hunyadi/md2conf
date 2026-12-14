@@ -7,6 +7,7 @@ Copyright 2022-2026, Levente Hunyadi
 """
 
 import dataclasses
+import json
 import logging
 import unittest
 from dataclasses import dataclass
@@ -20,7 +21,7 @@ from md2conf.formatting import display_width
 from md2conf.latex import LATEX_ENABLED, render_latex
 from md2conf.png import extract_png_dimensions, remove_png_chunks
 from md2conf.reflection import get_nested_types
-from md2conf.serializer import JsonType, json_to_object, object_to_json_payload
+from md2conf.serializer import JsonType, json_to_object, object_to_json, object_to_json_payload
 from tests.utility import TypedTestCase
 
 logging.basicConfig(
@@ -62,6 +63,24 @@ class TestUnit(TypedTestCase):
 
     def test_datetime(self) -> None:
         self.assertEqual(object_to_json_payload(json_to_object(datetime, "2004-03-01T23:59:59Z")), b'"2004-03-01T23:59:59+00:00"')
+
+    def test_json_payload(self) -> None:
+        @dataclass
+        class Payload:
+            title: str
+            created: datetime
+            values: list[int | None]
+
+        payload = Payload("caf\u00e9", datetime.fromisoformat("2004-03-01T23:59:59+00:00"), [1, None])
+        expected: dict[str, JsonType] = {"title": "caf\u00e9", "created": "2004-03-01T23:59:59+00:00", "values": [1, None]}
+        self.assertEqual(object_to_json(payload), expected)
+        serialized = object_to_json_payload(payload)
+        self.assertEqual(serialized, b'{"title":"caf\xc3\xa9","created":"2004-03-01T23:59:59+00:00","values":[1,null]}')
+        self.assertEqual(json.loads(serialized), expected)
+        self.assertEqual(json_to_object(Payload, expected), payload)
+
+        with self.assertRaises(ValueError):
+            object_to_json_payload(float("nan"))
 
     def test_child_properties_without_space_id(self) -> None:
         """Direct-child responses can omit the optional space ID."""

@@ -10,7 +10,7 @@ import sys
 from datetime import datetime, timezone
 from typing import NewType, TypeVar, cast
 
-from cattrs.preconf.orjson import make_converter  # spellchecker:disable-line
+from cattrs.preconf.json import make_converter
 
 JsonType = None | bool | int | float | str | dict[str, "JsonType"] | list["JsonType"]
 JsonComposite = dict[str, "JsonType"] | list["JsonType"]
@@ -87,4 +87,4 @@ def object_to_json_payload(data: object) -> bytes:
     :returns: JSON string encoded in UTF-8.
     """
 
-    return _converter.dumps(data)
+    return _converter.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")

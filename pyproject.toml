@@ -37,7 +37,6 @@ dependencies = [
     "cattrs>=26.2",
     "lxml>=6.1",
     "markdown>=3.10",
-    "orjson>=3.13",
     "pathspec>=1.1",
     "pymdown-extensions>=12.3",
     "pyyaml>=6.0",
