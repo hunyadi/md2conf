@@ -140,8 +140,13 @@ def headings(lines: Iterable[str]) -> Iterator[tuple[int, str]]:
             heading_text = None
             continue
 
-        # candidate for Setext title
-        heading_text = line
+        # candidate for Setext title (blank lines clear the candidate: CommonMark
+        # forbids a blank line between setext text and underline, and a line of
+        # dashes after a blank line is a thematic break, not a heading)
+        if line.strip():
+            heading_text = line
+        else:
+            heading_text = None
 
 
 def unique_title(content: str) -> str | None:

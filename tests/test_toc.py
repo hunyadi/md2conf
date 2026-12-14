@@ -144,6 +144,36 @@ class TestTableOfContents(TypedTestCase):
         ]
         self.assertEqual(expected, builder.tree)
 
+    def test_thematic_break_not_empty_heading(self) -> None:
+        """A thematic break after a blank line must not become an empty setext heading."""
+
+        cases = [
+            (
+                "## Only Section\n\ntext\n\n---\n\nmore\n",
+                [(2, "Only Section")],
+                "Only Section",
+            ),
+            (
+                "# Title\n\nIntro\n\n---\n\n## Section\n",
+                [(1, "Title"), (2, "Section")],
+                "Title",
+            ),
+            (
+                "\n---\n\n# Title\n",
+                [(1, "Title")],
+                "Title",
+            ),
+            (
+                "Para text\n---\nMore\n",
+                [(2, "Para text")],
+                "Para text",
+            ),
+        ]
+        for content, expected_headings, expected_title in cases:
+            with self.subTest(content=content):
+                self.assertEqual(list(headings(content.splitlines(keepends=True))), expected_headings)
+                self.assertEqual(unique_title(content), expected_title)
+
 
 if __name__ == "__main__":
     unittest.main()
