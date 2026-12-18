@@ -102,7 +102,7 @@ class TruststoreRetryAdapter(RetryAdapter):
         ctx = SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         ctx.check_hostname = True
         ctx.verify_mode = ssl.CERT_REQUIRED
-        super().init_poolmanager(connections, maxsize, block, ssl_context=ctx, **pool_kwargs)  # type: ignore[no-untyped-call]
+        super().init_poolmanager(connections, maxsize, block, ssl_context=ctx, **pool_kwargs)
 
 
 class ConfluenceAPI:

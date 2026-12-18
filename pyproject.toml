@@ -35,7 +35,7 @@ classifiers = [
 ]
 dependencies = [
     "cattrs>=26.2",
-    "lxml>=6.1",
+    "lxml>=6.2",
     "markdown>=3.10",
     "pathspec>=1.1",
     "pymdown-extensions>=12.3",
@@ -48,11 +48,11 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
-    "markdown-doc>=0.1.9",
+    "markdown-doc>=0.2",
     "types-lxml>=2026.2.16",
     "types-markdown>=3.10",
     "types-pyyaml>=6.0",
-    "mypy[faster-cache]>=2.4",
+    "mypy[faster-cache]>=2.5",
     "ruff>=0.17"
 ]
 formulas = [
@@ -65,6 +65,16 @@ formulas = [
 
 [project.scripts]
 md2conf = "md2conf.__main__:main"
+
+[tool.mypy]
+strict = true
+extra_checks = true
+warn_unreachable = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = "pymdownx.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "integration_tests"]
