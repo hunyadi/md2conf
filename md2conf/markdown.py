@@ -8,7 +8,7 @@ Copyright 2022-2026, Levente Hunyadi
 
 import re
 import xml.etree.ElementTree
-from typing import Any
+from typing import Any, Protocol
 
 import markdown
 
@@ -70,52 +70,84 @@ def _verbatim_formatter(
     return f"<div{html_id}{html_class}{html_attrs}>{source}</div>"
 
 
-_CONVERTER = markdown.Markdown(
-    extensions=[
-        "admonition",
-        "footnotes",
-        "markdown.extensions.tables",
-        "md_in_html",
-        "pymdownx.arithmatex",
-        "pymdownx.betterem",
-        "pymdownx.caret",
-        "pymdownx.emoji",
-        "pymdownx.highlight",  # required by `pymdownx.superfences`
-        "pymdownx.magiclink",
-        "pymdownx.mark",
-        "pymdownx.superfences",
-        "pymdownx.tilde",
-        "sane_lists",
-    ],
-    extension_configs={
-        "footnotes": {"BACKLINK_TITLE": ""},  # spellchecker:disable-line
-        "pymdownx.arithmatex": {"generic": True, "preview": False, "tex_inline_wrap": ["", ""], "tex_block_wrap": ["", ""]},
-        "pymdownx.emoji": {"emoji_generator": _emoji_generator},
-        "pymdownx.highlight": {
-            "use_pygments": False,
-        },
-        "pymdownx.superfences": {
-            "custom_fences": [
-                {"name": "math", "class": "arithmatex", "format": _verbatim_formatter},
-                {"name": "csf", "class": "csf", "format": _verbatim_formatter},
-            ]
-        },
-    },
-)
+class MarkdownHTMLConverter(Protocol):
+    def markdown_to_html(self, content: str) -> str:
+        """
+        Converts a Markdown document into XHTML.
+
+        :param content: Markdown input as a string.
+        :returns: XHTML output as a string.
+        """
+        ...
+
+
+class PythonMarkdownHTMLConverter(markdown.Markdown, MarkdownHTMLConverter):
+    """
+    Python-Markdown, acting as Markdown to HTML converter, configured with specific extensions and settings.
+
+    :see: https://python-markdown.github.io/
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            extensions=[
+                "admonition",
+                "footnotes",
+                "markdown.extensions.tables",
+                "md_in_html",
+                "pymdownx.arithmatex",
+                "pymdownx.betterem",
+                "pymdownx.caret",
+                "pymdownx.emoji",
+                "pymdownx.highlight",  # required by `pymdownx.superfences`
+                "pymdownx.magiclink",
+                "pymdownx.mark",
+                "pymdownx.superfences",
+                "pymdownx.tilde",
+                "sane_lists",
+            ],
+            extension_configs={
+                "footnotes": {"BACKLINK_TITLE": ""},  # spellchecker:disable-line
+                "pymdownx.arithmatex": {"generic": True, "preview": False, "tex_inline_wrap": ["", ""], "tex_block_wrap": ["", ""]},
+                "pymdownx.emoji": {"emoji_generator": _emoji_generator},
+                "pymdownx.highlight": {
+                    "use_pygments": False,
+                },
+                "pymdownx.superfences": {
+                    "custom_fences": [
+                        {"name": "math", "class": "arithmatex", "format": _verbatim_formatter},
+                        {"name": "csf", "class": "csf", "format": _verbatim_formatter},
+                    ]
+                },
+            },
+        )
+
+    def markdown_to_html(self, content: str) -> str:
+        """
+        Converts a Markdown document into XHTML with Python-Markdown.
+
+        :param content: Markdown input as a string.
+        :returns: XHTML output as a string.
+        :see: https://python-markdown.github.io/
+        """
+
+        self.reset()
+        html = self.convert(content)
+        return html
+
+
+_CONVERTER = PythonMarkdownHTMLConverter()
 
 
 def markdown_to_html(content: str) -> str:
     """
-    Converts a Markdown document into XHTML with Python-Markdown.
+    Converts a Markdown document into XHTML.
 
     :param content: Markdown input as a string.
     :returns: XHTML output as a string.
-    :see: https://python-markdown.github.io/
     """
 
-    _CONVERTER.reset()
-    html = _CONVERTER.convert(content)
-    return html
+    return _CONVERTER.markdown_to_html(content)
 
 
 # matches the start and end marker of a fenced code block

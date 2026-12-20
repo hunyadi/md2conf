@@ -19,8 +19,9 @@ import yaml
 from .api_types import ConfluenceContentType, ConfluenceTypedID
 from .collection import ConfluencePageCollection, ConfluenceUserCollection
 from .compatibility import Self
-from .converter import ConfluenceDocument
+from .converter import ConfluenceDocument, ConfluenceDocumentFactory
 from .environment import ArgumentError
+from .markdown import PythonMarkdownHTMLConverter
 from .matcher import DirectoryEntry, FileEntry, Matcher, MatcherOptions
 from .metadata import ConfluenceSiteMetadata
 from .options import ConfluencePageID, ProcessorOptions
@@ -150,6 +151,8 @@ class Processor:
     page_metadata: ConfluencePageCollection
     user_metadata: ConfluenceUserCollection
 
+    _factory: ConfluenceDocumentFactory
+
     def __init__(
         self,
         options: ProcessorOptions,
@@ -170,6 +173,7 @@ class Processor:
 
         self.page_metadata = ConfluencePageCollection()
         self.user_metadata = ConfluenceUserCollection()
+        self._factory = ConfluenceDocumentFactory(PythonMarkdownHTMLConverter())
 
     def process_directory(self, local_dir: Path) -> None:
         """
@@ -272,7 +276,7 @@ class Processor:
         Synchronizes a single Markdown document with its corresponding Confluence page.
         """
 
-        page_id, document = ConfluenceDocument.create(path, self.options, self.root_dir, self.site, self.page_metadata, self.user_metadata)
+        page_id, document = self._factory.create(path, self.options, self.root_dir, self.site, self.page_metadata, self.user_metadata)
         self._update_page(page_id, document, path)
 
     @abstractmethod

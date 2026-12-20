@@ -8,15 +8,34 @@ Copyright 2022-2026, Levente Hunyadi
 
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Generic, TypeVar
+from typing import Protocol, TypeVar
 
 from .metadata import ConfluencePageMetadata
 
 K = TypeVar("K")
 V = TypeVar("V")
+V_co = TypeVar("V_co", covariant=True)
 
 
-class KeyValueCollection(Generic[K, V]):
+class ReadOnlyKeyValueCollection(Protocol[K, V_co]):
+    """Read-only typing interface; underlying collections may still be modified."""
+
+    def __len__(self) -> int: ...
+
+    def __contains__(self, key: K) -> bool: ...
+
+    def get(self, key: K) -> V_co | None: ...
+
+    def items(self) -> Iterable[tuple[K, V_co]]: ...
+
+
+class MutableKeyValueCollection(ReadOnlyKeyValueCollection[K, V], Protocol):
+    """Mutable typing interface for key-value collections."""
+
+    def add(self, key: K, data: V) -> None: ...
+
+
+class KeyValueCollection(MutableKeyValueCollection[K, V]):
     _collection: dict[K, V]
 
     def __init__(self, items: Mapping[K, V] | None = None) -> None:
@@ -44,7 +63,18 @@ class KeyValueCollection(Generic[K, V]):
         return f"{self.__class__.__name__}({self._collection!r})"
 
 
-class ConfluencePageCollection(KeyValueCollection[Path, ConfluencePageMetadata]): ...
+ReadOnlyConfluencePageCollection = ReadOnlyKeyValueCollection[Path, ConfluencePageMetadata]
+
+
+class ConfluencePageCollection(KeyValueCollection[Path, ConfluencePageMetadata]):
+    """
+    Maps file system absolute paths to Confluence page metadata.
+    """
+
+    ...
+
+
+ReadOnlyConfluenceUserCollection = ReadOnlyKeyValueCollection[str, str]
 
 
 class ConfluenceUserCollection(KeyValueCollection[str, str]):

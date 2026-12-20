@@ -11,15 +11,18 @@ import logging
 import os
 import os.path
 import re
+import tempfile
 import unittest
 from pathlib import Path
+from time import perf_counter
 
 from md2conf.attachment import attachment_name
 from md2conf.collection import ConfluencePageCollection, ConfluenceUserCollection
 from md2conf.compatibility import override
-from md2conf.converter import ConfluenceDocument
+from md2conf.converter import ConfluenceDocument, ConfluenceDocumentFactory
 from md2conf.csf import canonicalize
 from md2conf.latex import LATEX_ENABLED
+from md2conf.markdown import PythonMarkdownHTMLConverter
 from md2conf.matcher import Matcher, MatcherOptions
 from md2conf.mermaid.render import has_mmdc
 from md2conf.metadata import ConfluenceSiteMetadata
@@ -118,6 +121,7 @@ class TestConversion(TypedTestCase):
     source_dir: Path
     target_dir: Path
     site_metadata: ConfluenceSiteMetadata
+    document_factory: ConfluenceDocumentFactory
 
     @override
     def setUp(self) -> None:
@@ -129,6 +133,18 @@ class TestConversion(TypedTestCase):
         self.site_metadata = ConfluenceSiteMetadata(domain="example.com", base_path="/wiki/", space_key="SPACE_KEY")
         self.page_metadata = ConfluencePageCollection()
         self.user_metadata = ConfluenceUserCollection()
+        self.document_factory = ConfluenceDocumentFactory(PythonMarkdownHTMLConverter())
+
+    def create_document(self, path: Path, options: ProcessorOptions) -> ConfluenceDocument:
+        _, document = self.document_factory.create(
+            path,
+            options,
+            self.source_dir,
+            self.site_metadata,
+            self.page_metadata,
+            self.user_metadata,
+        )
+        return document
 
     def test_markdown(self) -> None:
         emoji.generate_source(self.source_dir / "emoji.md")
@@ -162,36 +178,24 @@ class TestConversion(TypedTestCase):
                     render_latex=False,
                 )
 
-                _, doc = ConfluenceDocument.create(
+                doc = self.create_document(
                     self.source_dir / f"{name}.md",
                     ProcessorOptions(converter=converter_options, line_numbers=False),
-                    self.source_dir,
-                    self.site_metadata,
-                    self.page_metadata,
-                    self.user_metadata,
                 )
                 actual = standardize(doc.xhtml())
                 self.assertEqual(actual, expected)
 
-                _, doc = ConfluenceDocument.create(
+                doc = self.create_document(
                     self.source_dir / f"{name}.md",
                     ProcessorOptions(converter=converter_options, line_numbers=True),
-                    self.source_dir,
-                    self.site_metadata,
-                    self.page_metadata,
-                    self.user_metadata,
                 )
                 actual = standardize(doc.xhtml())
                 self.assertEqual(actual, expected)
 
     def test_admonitions(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "admonition.md",
             ProcessorOptions(converter=ConverterOptions(use_panel=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Admonitions")
         actual = standardize(doc.xhtml())
@@ -202,13 +206,9 @@ class TestConversion(TypedTestCase):
         self.assertEqual(actual, expected)
 
     def test_task_list_disabled(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "tasklist.md",
             ProcessorOptions(converter=ConverterOptions(task_lists=False)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         actual = doc.xhtml()
 
@@ -219,13 +219,9 @@ class TestConversion(TypedTestCase):
 
     def test_broken_links(self) -> None:
         with self.assertLogs(level=logging.WARNING) as cm:
-            _, doc = ConfluenceDocument.create(
+            doc = self.create_document(
                 self.source_dir / "missing.md",
                 ProcessorOptions(converter=ConverterOptions(force_valid_url=False)),
-                self.source_dir,
-                self.site_metadata,
-                self.page_metadata,
-                self.user_metadata,
             )
             self.assertEqual(doc.title, "Broken links")
             actual = standardize(doc.xhtml())
@@ -239,7 +235,7 @@ class TestConversion(TypedTestCase):
         self.assertEqual(actual, expected)
 
     def test_extension(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "extension.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -247,10 +243,6 @@ class TestConversion(TypedTestCase):
                     extensions=[MermaidTreeExtensionFactory()]
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         actual = standardize(doc.xhtml())
 
@@ -260,13 +252,9 @@ class TestConversion(TypedTestCase):
         self.assertEqual(actual, expected)
 
     def test_heading_anchors(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "anchors.md",
             ProcessorOptions(converter=ConverterOptions(heading_anchors=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Anchors")
         actual = standardize(doc.xhtml())
@@ -277,13 +265,9 @@ class TestConversion(TypedTestCase):
         self.assertEqual(actual, expected)
 
     def test_heading_slug(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "slug.md",
             ProcessorOptions(converter=ConverterOptions(heading_anchors=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         actual = standardize(doc.xhtml())
 
@@ -293,13 +277,9 @@ class TestConversion(TypedTestCase):
         self.assertEqual(actual, expected)
 
     def test_images(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "images" / "images.md",
             ProcessorOptions(),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         actual = standardize(doc.xhtml())
 
@@ -309,31 +289,23 @@ class TestConversion(TypedTestCase):
         self.assertEqual(actual, expected)
 
     def test_missing_title(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "title.md",
             ProcessorOptions(),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertIsNone(doc.title)
 
     def test_unique_title(self) -> None:
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "sections.md",
             ProcessorOptions(),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Sections")
 
     @unittest.skipUnless(has_mmdc(), "mmdc is not available")
     @unittest.skipUnless(os.getenv("TEST_MERMAID"), "mermaid tests are disabled")
     def test_mermaid_embedded_svg(self) -> None:
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             self.source_dir / "mermaid.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -341,10 +313,6 @@ class TestConversion(TypedTestCase):
                     diagram_output_format="svg",
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         figure_dir = self.target_dir / "mermaid"
         self.assertEqual(len(document.embedded_files), sum(1 for _ in figure_dir.glob("*.mmd")))
@@ -352,7 +320,7 @@ class TestConversion(TypedTestCase):
     @unittest.skipUnless(has_mmdc(), "mmdc is not available")
     @unittest.skipUnless(os.getenv("TEST_MERMAID"), "mermaid tests are disabled")
     def test_mermaid_embedded_png(self) -> None:
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             self.source_dir / "mermaid.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -360,10 +328,6 @@ class TestConversion(TypedTestCase):
                     diagram_output_format="png",
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         figure_dir = self.target_dir / "mermaid"
         self.assertEqual(len(document.embedded_files), sum(1 for _ in figure_dir.glob("*.mmd")))
@@ -371,7 +335,7 @@ class TestConversion(TypedTestCase):
     @unittest.skipUnless(has_plantuml(), "plantuml is not available")
     @unittest.skipUnless(os.getenv("TEST_PLANTUML"), "plantuml tests are disabled")
     def test_plantuml_embedded_svg(self) -> None:
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             self.source_dir / "plantuml.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -379,10 +343,6 @@ class TestConversion(TypedTestCase):
                     diagram_output_format="svg",
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         figure_dir = self.target_dir / "plantuml"
         self.assertEqual(len(document.embedded_files), sum(1 for _ in figure_dir.glob("*.puml")))
@@ -390,7 +350,7 @@ class TestConversion(TypedTestCase):
     @unittest.skipUnless(has_plantuml(), "plantuml is not available")
     @unittest.skipUnless(os.getenv("TEST_PLANTUML"), "plantuml tests are disabled")
     def test_plantuml_embedded_png(self) -> None:
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             self.source_dir / "plantuml.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -398,17 +358,13 @@ class TestConversion(TypedTestCase):
                     diagram_output_format="png",
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         figure_dir = self.target_dir / "plantuml"
         self.assertEqual(len(document.embedded_files), sum(1 for _ in figure_dir.glob("*.puml")))
 
     @unittest.skipUnless(LATEX_ENABLED, "matplotlib not installed")
     def test_latex_svg(self) -> None:
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             self.source_dir / "math.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -416,16 +372,12 @@ class TestConversion(TypedTestCase):
                     diagram_output_format="svg",
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(len(document.embedded_files), 4)
 
     @unittest.skipUnless(LATEX_ENABLED, "matplotlib not installed")
     def test_latex_png(self) -> None:
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             self.source_dir / "math.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -433,16 +385,12 @@ class TestConversion(TypedTestCase):
                     diagram_output_format="png",
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(len(document.embedded_files), 4)
 
     def test_max_image_width(self) -> None:
         "Test that max_image_width constrains display width while preserving original dimensions."
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "images.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -450,10 +398,6 @@ class TestConversion(TypedTestCase):
                     layout=LayoutOptions(image=ImageLayoutOptions(max_width=100)),
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         xhtml = doc.xhtml()
 
@@ -466,7 +410,7 @@ class TestConversion(TypedTestCase):
 
     def test_max_image_width_no_constraint(self) -> None:
         "Test that images smaller than max_image_width are not constrained."
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "images.md",
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -474,10 +418,6 @@ class TestConversion(TypedTestCase):
                     layout=LayoutOptions(image=ImageLayoutOptions(max_width=500)),
                 )
             ),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         xhtml = doc.xhtml()
 
@@ -490,13 +430,9 @@ class TestConversion(TypedTestCase):
     def test_generated_by_templated(self) -> None:
         "Test that generated_by option supports templating."
         test_file_path = self.source_dir / "images" / "images.md"
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             test_file_path,
             ProcessorOptions(generated_by=Markdown("File: %{filename} | Path: %{filepath} | Stem: %{filestem} | Dirname: %{filedir}")),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         xhtml = doc.xhtml()
         self.assertIn("File: images.md", xhtml)
@@ -506,13 +442,9 @@ class TestConversion(TypedTestCase):
 
     def test_skip_title_heading_enabled(self) -> None:
         """Test that the first heading is removed when skip_title_heading is enabled."""
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "skip_title_heading.md",
             ProcessorOptions(converter=ConverterOptions(skip_title_heading=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Document Title")
         actual = standardize(doc.xhtml())
@@ -524,13 +456,9 @@ class TestConversion(TypedTestCase):
 
     def test_skip_title_heading_disabled(self) -> None:
         """Test that the first heading is preserved when skip_title_heading is disabled (default)."""
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "skip_title_heading.md",
             ProcessorOptions(converter=ConverterOptions(skip_title_heading=False)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Document Title")
         actual = standardize(doc.xhtml())
@@ -542,13 +470,9 @@ class TestConversion(TypedTestCase):
 
     def test_skip_title_heading_frontmatter(self) -> None:
         """Test that heading is preserved when title comes from front-matter, even with flag enabled."""
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "skip_title_heading_frontmatter.md",
             ProcessorOptions(converter=ConverterOptions(skip_title_heading=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Title from Front-matter")
         actual = standardize(doc.xhtml())
@@ -560,13 +484,9 @@ class TestConversion(TypedTestCase):
 
     def test_skip_title_heading_multiple(self) -> None:
         """Test that headings are preserved when there are multiple top-level headings."""
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "skip_title_heading_multiple.md",
             ProcessorOptions(converter=ConverterOptions(skip_title_heading=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertIsNone(doc.title)  # No unique title can be extracted
         actual = standardize(doc.xhtml())
@@ -578,13 +498,9 @@ class TestConversion(TypedTestCase):
 
     def test_skip_title_heading_abstract(self) -> None:
         """Test that abstract text before heading flows into content when heading is removed."""
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "skip_title_heading_abstract.md",
             ProcessorOptions(converter=ConverterOptions(skip_title_heading=True)),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         self.assertEqual(doc.title, "Document Title")
         actual = standardize(doc.xhtml())
@@ -599,17 +515,34 @@ class TestConversion(TypedTestCase):
         converter_options = ConverterOptions(
             force_valid_language=False,
         )
-        _, doc = ConfluenceDocument.create(
+        doc = self.create_document(
             self.source_dir / "unknown_code_language.md",
             ProcessorOptions(converter=converter_options, line_numbers=False),
-            self.source_dir,
-            self.site_metadata,
-            self.page_metadata,
-            self.user_metadata,
         )
         actual = standardize(doc.xhtml())
 
         self.assertIn('ac:name="language">zig<', actual)
+
+    def test_many_paragraphs_processing_time(self) -> None:
+        """Tests that converting a large document of simple paragraphs remains fast."""
+
+        paragraph_count = 40000
+        paragraphs = ["first", *("text" for _ in range(paragraph_count - 2)), "last"]
+        text = "<!-- confluence-page-id: 00000000000 -->\n\n" + "\n\n".join(paragraphs) + "\n"
+
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".md", dir=self.source_dir, delete=False) as file:
+            path = Path(file.name)
+            self.addCleanup(path.unlink)
+            file.write(text)
+
+        started = perf_counter()
+        document = self.create_document(path, ProcessorOptions(generated_by=None))
+        actual = document.xhtml()
+        elapsed = perf_counter() - started
+
+        expected = "".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
+        self.assertEqual(actual, expected)
+        self.assertLess(elapsed, 8.0, f"converting {paragraph_count} paragraphs took {elapsed:.2f} seconds")
 
 
 if __name__ == "__main__":

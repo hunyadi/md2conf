@@ -23,7 +23,9 @@ import lxml.etree as ET
 
 from .attachment import AttachmentCatalog, EmbeddedFileData, ImageData, attachment_name
 from .coalesce import coalesce_dataclass
-from .collection import ConfluencePageCollection, ConfluenceUserCollection
+from .collection import ConfluencePageCollection as ConfluencePageCollection  # retained for backward compatibility
+from .collection import ConfluenceUserCollection as ConfluenceUserCollection  # retained for backward compatibility
+from .collection import ReadOnlyConfluencePageCollection, ReadOnlyConfluenceUserCollection
 from .compatibility import override, path_relative_to
 from .csf import AC_ATTR, AC_ELEM, HTML, RI_ATTR, RI_ELEM, ElementType, ParseError, elements_from_strings, elements_to_string, normalize_inline
 from .drawio.extension import DrawioExtensionFactory
@@ -33,7 +35,7 @@ from .extension import ExtensionOptions, ImageGenerator, ImageGeneratorOptions, 
 from .formatting import FormattingContext, ImageAlignment, ImageAttributes
 from .image import DefaultImageGenerator, to_element_attrs
 from .latex import render_latex
-from .markdown import markdown_to_html, markdown_with_line_numbers
+from .markdown import MarkdownHTMLConverter, markdown_with_line_numbers
 from .mermaid.extension import MermaidExtensionFactory
 from .metadata import ConfluenceSiteMetadata
 from .options import ConfluencePageID, ProcessorOptions
@@ -150,6 +152,7 @@ _LANGUAGES = {
     "autoit": "autoit",
     "bash": "bash",
     "c": "c",
+    "c++": "cpp",
     "c#": "c#",
     "clojure": "clojure",
     "coffeescript": "coffeescript",
@@ -244,35 +247,29 @@ class ElementAction(Enum):
 
 
 class NodeVisitor(ABC):
-    def visit(self, node: ElementType) -> None:
-        "Recursively visits all descendants of this node."
+    def visit(self, node: ElementType, /) -> None:
+        "Recursively visits descendants in order; transforms must not mutate siblings."
 
-        if len(node) < 1:
-            return
-
-        index = 0
-        count = len(node)
-        while index < count:
-            source = node[index]
+        source = node[0] if len(node) else None
+        while source is not None:
+            next_source = source.getnext()
             target = self.transform(source)
             if isinstance(target, ElementAction):
                 match target:
                     case ElementAction.RECURSE:
                         # recurse into the element
                         self.visit(source)
-                        index += 1
                     case ElementAction.REMOVE:
                         # remove the element from the tree
                         remove_element(source)
-                        count -= 1
             else:
                 # chain sibling text node that immediately follows original element
                 target.tail = source.tail
                 source.tail = None
 
                 # replace original element with transformed element
-                node[index] = target
-                index += 1
+                node.replace(source, target)
+            source = next_source
 
     @abstractmethod
     def transform(self, child: ElementType) -> ElementType | ElementAction: ...
@@ -500,8 +497,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
     links: list[str]
     attachments: AttachmentCatalog
     site_metadata: ConfluenceSiteMetadata
-    page_metadata: ConfluencePageCollection
-    user_metadata: ConfluenceUserCollection
+    page_metadata: ReadOnlyConfluencePageCollection | None
+    user_metadata: ReadOnlyConfluenceUserCollection | None
 
     image_generator: ImageGenerator
     extensions: Sequence[MarketplaceExtension]
@@ -512,8 +509,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         path: Path,
         root_dir: Path,
         site_metadata: ConfluenceSiteMetadata,
-        page_metadata: ConfluencePageCollection | None = None,
-        user_metadata: ConfluenceUserCollection | None = None,
+        page_metadata: ReadOnlyConfluencePageCollection | None = None,
+        user_metadata: ReadOnlyConfluenceUserCollection | None = None,
     ) -> None:
         super().__init__()
 
@@ -528,8 +525,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         self.links = []
         self.attachments = AttachmentCatalog()
         self.site_metadata = site_metadata
-        self.page_metadata = page_metadata or ConfluencePageCollection()
-        self.user_metadata = user_metadata or ConfluenceUserCollection()
+        self.page_metadata = page_metadata
+        self.user_metadata = user_metadata
 
         self.image_generator = DefaultImageGenerator(
             self.base_dir,
@@ -678,7 +675,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         Transforms links to other Markdown documents (Confluence pages).
         """
 
-        link_metadata = self.page_metadata.get(absolute_path)
+        link_metadata = self.page_metadata.get(absolute_path) if self.page_metadata is not None else None
         if link_metadata is None:
             self._anchor_warn_or_raise(anchor, f"unable to find matching page for URL: {relative_url.geturl()}")
             return None
@@ -798,7 +795,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             return None
 
         email = url[len("mailto:") :]
-        account_id = self.user_metadata.get(email)
+        account_id = self.user_metadata.get(email) if self.user_metadata is not None else None
         if account_id is None:
             return None
 
@@ -1869,44 +1866,18 @@ class ConfluenceDocument:
     options: ProcessorOptions
     root: ElementType
 
-    @classmethod
-    def create(
-        cls,
-        path: Path,
-        options: ProcessorOptions,
-        root_dir: Path,
-        site_metadata: ConfluenceSiteMetadata,
-        page_metadata: ConfluencePageCollection,
-        user_metadata: ConfluenceUserCollection,
-    ) -> tuple[ConfluencePageID, "ConfluenceDocument"]:
-        path = path.resolve(True)
-
-        document = Scanner().read(path)
-        props = document.properties
-
-        if props.page_id is not None:
-            page_id = ConfluencePageID(props.page_id)
-        else:
-            # look up Confluence page ID in metadata
-            metadata = page_metadata.get(path)
-            if metadata is not None:
-                page_id = ConfluencePageID(metadata.page_id)
-            else:
-                raise PageError("missing Confluence page ID")
-
-        return page_id, ConfluenceDocument(path, document, options, root_dir, site_metadata, page_metadata, user_metadata)
-
     def __init__(
         self,
+        markdown_to_html_converter: MarkdownHTMLConverter,
         path: Path,
         document: ScannedDocument,
         options: ProcessorOptions,
         root_dir: Path,
         site_metadata: ConfluenceSiteMetadata,
-        page_metadata: ConfluencePageCollection,
-        user_metadata: ConfluenceUserCollection,
+        page_metadata: ReadOnlyConfluencePageCollection | None = None,
+        user_metadata: ReadOnlyConfluenceUserCollection | None = None,
     ) -> None:
-        "Converts a single Markdown document to Confluence Storage Format."
+        "Creates a Confluence Storage Format document by parsing a Markdown document."
 
         props = document.properties
         self.options = options
@@ -1922,7 +1893,7 @@ class ConfluenceDocument:
             lines.append(document.text)
 
         # parse Markdown document and convert to HTML
-        html = markdown_to_html("\n".join(lines))
+        html = markdown_to_html_converter.markdown_to_html("\n".join(lines))
 
         try:
             # Transform skip markers in HTML string before parsing
@@ -1938,7 +1909,7 @@ class ConfluenceDocument:
 
         if generated_by is not None:
             generated_by = apply_generated_by_template(generated_by, path.relative_to(root_dir))
-            generated_by_html = markdown_to_html(generated_by)
+            generated_by_html = markdown_to_html_converter.markdown_to_html(generated_by)
 
             content = [
                 '<ac:structured-macro ac:name="info" ac:schema-version="1">',
@@ -1962,11 +1933,11 @@ class ConfluenceDocument:
         converter_options = copy.deepcopy(self.options.converter)
         if props.layout is not None:
             converter_options.layout = coalesce_dataclass(props.layout, converter_options.layout)
-        converter = ConfluenceStorageFormatConverter(converter_options, path, root_dir, site_metadata, page_metadata, user_metadata)
+        html_to_storage_converter = ConfluenceStorageFormatConverter(converter_options, path, root_dir, site_metadata, page_metadata, user_metadata)
 
         # execute HTML-to-Confluence converter
         try:
-            converter.visit(self.root)
+            html_to_storage_converter.visit(self.root)
         except DocumentError as ex:
             if options.line_numbers:
                 # find closest paragraph ancestor
@@ -1986,12 +1957,12 @@ class ConfluenceDocument:
             raise ConversionError(f"failed to convert Markdown file: {path}") from ex
 
         # extract information discovered by converter
-        self.links = converter.links
-        self.images = converter.attachments.images
-        self.embedded_files = converter.attachments.embedded_files
+        self.links = html_to_storage_converter.links
+        self.images = html_to_storage_converter.attachments.images
+        self.embedded_files = html_to_storage_converter.attachments.embedded_files
 
         # assign global properties for document
-        self.title = props.title or converter.toc.get_title()
+        self.title = props.title or html_to_storage_converter.toc.get_title()
         self.labels = props.tags
         self.properties = props.properties
 
@@ -2029,3 +2000,38 @@ class ConfluenceDocument:
 
     def xhtml(self) -> str:
         return elements_to_string(self.root)
+
+
+class ConfluenceDocumentFactory:
+    _converter: MarkdownHTMLConverter
+
+    def __init__(self, converter: MarkdownHTMLConverter) -> None:
+        self._converter = converter
+
+    def create(
+        self,
+        path: Path,
+        options: ProcessorOptions,
+        root_dir: Path,
+        site_metadata: ConfluenceSiteMetadata,
+        page_metadata: ReadOnlyConfluencePageCollection,
+        user_metadata: ReadOnlyConfluenceUserCollection,
+    ) -> tuple[ConfluencePageID, "ConfluenceDocument"]:
+        "Creates a Confluence Storage Format document by parsing a Markdown document."
+
+        path = path.resolve(True)
+
+        document = Scanner().read(path)
+        props = document.properties
+
+        if props.page_id is not None:
+            page_id = ConfluencePageID(props.page_id)
+        else:
+            # look up Confluence page ID in metadata
+            metadata = page_metadata.get(path)
+            if metadata is not None:
+                page_id = ConfluencePageID(metadata.page_id)
+            else:
+                raise PageError("missing Confluence page ID")
+
+        return page_id, ConfluenceDocument(self._converter, path, document, options, root_dir, site_metadata, page_metadata, user_metadata)

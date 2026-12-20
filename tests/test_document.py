@@ -13,7 +13,8 @@ from pathlib import Path
 
 from md2conf.collection import ConfluencePageCollection, ConfluenceUserCollection
 from md2conf.compatibility import override
-from md2conf.converter import ConfluenceDocument
+from md2conf.converter import ConfluenceDocument, ConfluenceDocumentFactory
+from md2conf.markdown import PythonMarkdownHTMLConverter
 from md2conf.metadata import ConfluencePageMetadata, ConfluenceSiteMetadata
 from md2conf.options import ProcessorOptions
 from md2conf.options_converter import ConverterOptions
@@ -23,6 +24,7 @@ from tests.utility import TypedTestCase
 class TestDocument(TypedTestCase):
     out_dir: Path
     sample_dir: Path
+    document_factory: ConfluenceDocumentFactory
 
     @override
     def setUp(self) -> None:
@@ -32,6 +34,18 @@ class TestDocument(TypedTestCase):
         self.out_dir = test_dir / "output"
         self.sample_dir = parent_dir / "sample"
         os.makedirs(self.out_dir, exist_ok=True)
+        self.document_factory = ConfluenceDocumentFactory(PythonMarkdownHTMLConverter())
+
+    def create_document(self, document_path: Path, options: ProcessorOptions, page_metadata: ConfluencePageCollection) -> ConfluenceDocument:
+        _, document = self.document_factory.create(
+            document_path,
+            options,
+            self.sample_dir,
+            ConfluenceSiteMetadata(domain="example.com", base_path="/wiki/", space_key="SPACE_KEY"),
+            page_metadata,
+            ConfluenceUserCollection(),
+        )
+        return document
 
     @override
     def tearDown(self) -> None:
@@ -49,7 +63,7 @@ class TestDocument(TypedTestCase):
                 synchronized=False,
             ),
         )
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             document_path,
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -59,10 +73,7 @@ class TestDocument(TypedTestCase):
                     render_latex=False,
                 )
             ),
-            self.sample_dir,
-            ConfluenceSiteMetadata(domain="example.com", base_path="/wiki/", space_key="SPACE_KEY"),
             metadata,
-            ConfluenceUserCollection(),
         )
         self.assertListEqual(document.links, [])
         self.assertListEqual(document.images, [])
@@ -80,7 +91,7 @@ class TestDocument(TypedTestCase):
                 synchronized=False,
             ),
         )
-        _, document = ConfluenceDocument.create(
+        document = self.create_document(
             document_path,
             ProcessorOptions(
                 converter=ConverterOptions(
@@ -90,10 +101,7 @@ class TestDocument(TypedTestCase):
                     render_latex=False,
                 )
             ),
-            self.sample_dir,
-            ConfluenceSiteMetadata(domain="example.com", base_path="/wiki/", space_key="SPACE_KEY"),
             metadata,
-            ConfluenceUserCollection(),
         )
         self.assertListEqual(document.links, [])
         self.assertListEqual(
