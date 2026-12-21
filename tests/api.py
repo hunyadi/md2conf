@@ -11,7 +11,7 @@ import json
 import logging
 import sqlite3
 from pathlib import Path
-from typing import Literal
+from typing import Final, Literal
 from uuid import uuid4
 
 from md2conf.api_base import ConfluenceSession
@@ -41,7 +41,7 @@ from md2conf.metadata import ConfluenceSiteMetadata
 
 LOGGER = logging.getLogger(__name__)
 
-HOMEPAGE_ID = "1000000000"
+_HOMEPAGE_ID: Final[str] = "1000000000"
 
 
 def _require_greater_version(source: int, target: int) -> None:
@@ -133,7 +133,7 @@ class MockConfluenceSession(ConfluenceSession):
             """
         )
         self._create_page(
-            page_id=HOMEPAGE_ID,
+            page_id=_HOMEPAGE_ID,
             title="Home",
             content="<p>This is the root page of the space.</p>",
             parent_id=None,
@@ -392,7 +392,7 @@ class MockConfluenceSession(ConfluenceSession):
     @override
     def get_homepage_id(self, space_id: str) -> str:
         LOGGER.debug("space_id: %s", space_id)
-        return HOMEPAGE_ID
+        return _HOMEPAGE_ID
 
     @override
     def get_users(self, expr: str) -> list[ConfluenceUser]:

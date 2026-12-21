@@ -10,6 +10,7 @@ import logging
 import os
 import unittest
 import xml.etree.ElementTree as ET
+from typing import Final
 
 from md2conf.mermaid.render import has_mmdc, render_diagram
 from tests.mermaid_tree import render_mermaid_tree
@@ -20,14 +21,14 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(funcName)s [%(lineno)d] - %(message)s",
 )
 
-MERMAID_SOURCE = """
+_MERMAID_SOURCE: Final[str] = """
 graph TD
   C{ How to contribute? }
   C --> D[ Reporting bugs ]
   C --> E[ Sharing ideas ]
 """
 
-MERMAID_CLASS_DIAGRAM = """classDiagram
+_MERMAID_CLASS_DIAGRAM: Final[str] = """classDiagram
 Entity <|-- Product
 Entity <|-- Stakeholder
 Stakeholder <|-- External
@@ -38,7 +39,7 @@ Vendor <|-- Store
 Entity <|-- Project
 """
 
-MERMAID_TREE_DIAGRAM = """Entity
+_MERMAID_TREE_DIAGRAM: Final[str] = """Entity
 ├── Product
 ├── Stakeholder
 │   ├── External
@@ -51,19 +52,19 @@ MERMAID_TREE_DIAGRAM = """Entity
 
 class TestMermaidTree(TypedTestCase):
     def test_render_simple_svg(self) -> None:
-        self.assertEqual(render_mermaid_tree(MERMAID_CLASS_DIAGRAM), MERMAID_TREE_DIAGRAM)
+        self.assertEqual(render_mermaid_tree(_MERMAID_CLASS_DIAGRAM), _MERMAID_TREE_DIAGRAM)
 
 
 @unittest.skipUnless(has_mmdc(), "mmdc is not available")
 @unittest.skipUnless(os.getenv("TEST_MERMAID"), "mermaid tests are disabled")
 class TestMermaidRendering(TypedTestCase):
     def test_render_simple_svg(self) -> None:
-        svg = render_diagram(MERMAID_SOURCE, output_format="svg")
+        svg = render_diagram(_MERMAID_SOURCE, output_format="svg")
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.lower() == "svg" or root.tag.endswith("}svg"))
 
     def test_render_simple_png(self) -> None:
-        png = render_diagram(MERMAID_SOURCE)
+        png = render_diagram(_MERMAID_SOURCE)
         self.assertIn(b"PNG", png)
 
 

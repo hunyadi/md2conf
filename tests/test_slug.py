@@ -7,12 +7,13 @@ Copyright 2022-2026, Levente Hunyadi
 """
 
 import unittest
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from typing import Final
 
 from md2conf.slug import title_to_ascii_slug, title_to_common_slug, title_to_identifier, title_to_slug
 from tests.utility import TypedTestCase
 
-currency_symbols = [
+_CURRENCY_SYMBOLS: Final[Sequence[str]] = [
     "$",  # Dollar
     "¢",  # Cent
     "£",  # Pound
@@ -127,7 +128,7 @@ class TestSlug(TypedTestCase):
         self.verify_transformer(title_to_slug)
 
         # currency symbols are removed, each space in between is replaced with a hyphen
-        self.assertEqual(title_to_slug(" ".join(currency_symbols)), "-" * (len(currency_symbols) - 1))
+        self.assertEqual(title_to_slug(" ".join(_CURRENCY_SYMBOLS)), "-" * (len(_CURRENCY_SYMBOLS) - 1))
 
 
 if __name__ == "__main__":

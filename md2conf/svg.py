@@ -9,7 +9,7 @@ Copyright 2022-2026, Levente Hunyadi
 import logging
 import re
 from pathlib import Path
-from typing import overload
+from typing import Final, overload
 
 import lxml.etree as ET
 
@@ -17,7 +17,7 @@ ElementType = ET._Element  # pyright: ignore [reportPrivateUsage]
 
 LOGGER = logging.getLogger(__name__)
 
-SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+SVG_NAMESPACE: Final[str] = "http://www.w3.org/2000/svg"
 
 
 class SVGParseError(RuntimeError):

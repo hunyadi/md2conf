@@ -12,7 +12,7 @@ import mimetypes
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, TypeVar, cast, overload
+from typing import Any, Final, Literal, TypeVar, cast, overload
 from urllib.parse import urlencode, urljoin, urlparse, urlunparse
 
 from requests import RequestException, Response, Session
@@ -49,7 +49,7 @@ LOGGER = logging.getLogger(__name__)
 T = TypeVar("T")
 
 # request header an endpoint can set to opt out of transport-level retries (e.g. non-idempotent calls)
-NO_RETRY_HEADER = "X-No-Retry"
+NO_RETRY_HEADER: Final[str] = "X-No-Retry"
 
 
 def build_url(base_url: str, query: dict[str, str] | None = None) -> str:

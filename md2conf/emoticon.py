@@ -6,7 +6,10 @@ Copyright 2022-2026, Levente Hunyadi
 :see: https://github.com/hunyadi/md2conf
 """
 
-_EMOJI_TO_EMOTICON = {
+from collections.abc import Mapping
+from typing import Final
+
+_EMOJI_TO_EMOTICON: Final[Mapping[str, str]] = {
     "grinning": "laugh",
     "heart": "heart",
     "slight_frown": "sad",

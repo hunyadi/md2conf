@@ -2,18 +2,20 @@
 import argparse
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Final
 
 # Mapping between docker-bake.hcl targets and DOCKER_HUB.md placeholders
-TARGET_MAPPING = {
+TARGET_MAPPING: Final[Mapping[str, str]] = {
     "base": "TAGS_BASE",
     "mermaid": "TAGS_MERMAID",
     "plantuml": "TAGS_PLANTUML",
     "all": "TAGS_ALL",
 }
 
-TEMPLATE_FILE = Path("DOCKER_HUB.md")
-BAKE_FILE = Path("docker-bake.hcl")
+TEMPLATE_FILE: Final[Path] = Path("DOCKER_HUB.md")
+BAKE_FILE: Final[Path] = Path("docker-bake.hcl")
 
 
 def error(message: str) -> None:

@@ -10,7 +10,7 @@ import hashlib
 import logging
 from dataclasses import dataclass, fields
 from pathlib import Path
-from typing import overload
+from typing import Final, overload
 
 from . import __version__
 from .api_base import ConfluenceSession, path_or_data
@@ -43,14 +43,16 @@ from .xml import ElementComparatorOptions, is_xml_equal
 LOGGER = logging.getLogger(__name__)
 
 
-CONTENT_PROPERTY_TAG = "md2conf"
+CONTENT_PROPERTY_TAG: Final[str] = "md2conf"
 
 
 class _MissingType:
+    "Represents a missing value."
+
     pass
 
 
-_MissingDefault = _MissingType()
+_MissingDefault: Final[_MissingType] = _MissingType()
 
 
 class ParentCatalog:

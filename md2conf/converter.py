@@ -12,11 +12,11 @@ import os.path
 import re
 import uuid
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Final
 from urllib.parse import ParseResult, quote_plus, urlparse
 
 import lxml.etree as ET
@@ -94,7 +94,7 @@ def get_orderless_elements() -> list[str]:
     return [AC_ATTR("structured-macro")]
 
 
-status_images: dict[str, str] = {
+_STATUS_IMAGES: Final[Mapping[str, str]] = {
     to_uuid_urn(f'<svg height="10" width="10" xmlns="http://www.w3.org/2000/svg"><circle r="5" cx="5" cy="5" fill="{color}" /></svg>'): color
     for color in ["gray", "purple", "blue", "red", "yellow", "green"]
 }
@@ -123,9 +123,9 @@ def fix_absolute_path(path: Path, root_path: Path) -> Path:
     return root_path / path.relative_to(path.root)
 
 
-_UNSAFE_CHAR_REGEXP = re.compile(r"[^A-Za-z0-9._~()'!*:@,;+?-]+")
-_MULTIPLE_SPACE_REGEXP = re.compile(r"\s\s+")
-_LINE_BREAK = re.compile(r"[ \t]*\n[ \t]*")
+_UNSAFE_CHAR_REGEXP: Final[re.Pattern[str]] = re.compile(r"[^A-Za-z0-9._~()'!*:@,;+?-]+")
+_MULTIPLE_SPACE_REGEXP: Final[re.Pattern[str]] = re.compile(r"\s\s+")
+_LINE_BREAK: Final[re.Pattern[str]] = re.compile(r"[ \t]*\n[ \t]*")
 
 
 def encode_title(text: str) -> str:
@@ -143,7 +143,7 @@ def encode_title(text: str) -> str:
 
 # supported code block languages, for which syntax highlighting is available
 # spellchecker: disable
-_LANGUAGES = {
+_LANGUAGES: Final[Mapping[str, str]] = {
     "abap": "abap",
     "actionscript3": "actionscript3",
     "ada": "ada",
@@ -810,7 +810,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             raise DocumentError(image, "image lacks `src` attribute")
 
         alt = image.get("alt")
-        if alt is not None and src.startswith("urn:uuid:") and (color := status_images.get(src)) is not None:
+        if alt is not None and src.startswith("urn:uuid:") and (color := _STATUS_IMAGES.get(src)) is not None:
             return self._transform_status(color, alt)
 
         title = image.get("title")
@@ -1884,7 +1884,7 @@ class ConfluenceDocument:
 
         # register auxiliary URL substitutions
         lines: list[str] = []
-        for data_uri, color in status_images.items():
+        for data_uri, color in _STATUS_IMAGES.items():
             lines.append(f"[STATUS-{color.upper()}]: {data_uri}")
 
         if options.line_numbers:

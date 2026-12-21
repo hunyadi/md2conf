@@ -13,7 +13,7 @@ import shutil
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import ClassVar, Final, Literal
 
 from md2conf.api import ConfluenceAPI
 from md2conf.api_types import ConfluenceAttachment, ConfluenceContentType, ConfluencePage, ConfluenceTypedID
@@ -26,8 +26,8 @@ from md2conf.publisher import Publisher
 from md2conf.scanner import Scanner
 from tests.utility import TypedTestCase
 
-FEATURE_TEST_PAGE_TITLE = "Publish Markdown to Confluence"
-IMAGE_TEST_PAGE_TITLE = "Images and documents"
+_FEATURE_TEST_PAGE_TITLE: Final[str] = "Publish Markdown to Confluence"
+_IMAGE_TEST_PAGE_TITLE: Final[str] = "Images and documents"
 
 
 class ConfluenceStorageFormatCleaner(NodeVisitor):
@@ -88,9 +88,9 @@ class TestAPI(TypedTestCase):
             space_id = api.space_key_to_id(api.site.space_key)
             homepage_id = api.get_homepage_id(space_id)
             homepage = ConfluenceTypedID(homepage_id, ConfluenceContentType.PAGE)
-            cls.feature_test_page_id = ConfluencePageID(api.get_or_create_page(title=FEATURE_TEST_PAGE_TITLE, parent_id=homepage).id)
+            cls.feature_test_page_id = ConfluencePageID(api.get_or_create_page(title=_FEATURE_TEST_PAGE_TITLE, parent_id=homepage).id)
             feature_test_page = ConfluenceTypedID(cls.feature_test_page_id, ConfluenceContentType.PAGE)
-            cls.image_test_page_id = ConfluencePageID(api.get_or_create_page(title=IMAGE_TEST_PAGE_TITLE, parent_id=feature_test_page).id)
+            cls.image_test_page_id = ConfluencePageID(api.get_or_create_page(title=_IMAGE_TEST_PAGE_TITLE, parent_id=feature_test_page).id)
 
     @override
     def setUp(self) -> None:
@@ -107,7 +107,7 @@ class TestAPI(TypedTestCase):
 
     def test_find_page_by_title(self) -> None:
         with ConfluenceAPI() as api:
-            page = api.get_page_properties_by_title(FEATURE_TEST_PAGE_TITLE)
+            page = api.get_page_properties_by_title(_FEATURE_TEST_PAGE_TITLE)
             self.assertGreater(datetime.now(timezone.utc), page.createdAt)
             self.assertEqual(page.id, self.feature_test_page_id)
 

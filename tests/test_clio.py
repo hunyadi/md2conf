@@ -10,12 +10,12 @@ import sys
 import unittest
 from abc import ABC, abstractmethod
 from argparse import ArgumentParser
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timezone
 from io import StringIO
 from pathlib import Path
-from typing import Any, Literal, NewType
+from typing import Any, Final, Literal, NewType
 
 from md2conf.clio import ConstantCapture, TypeConverter, add_arguments, boolean_option, composite_option, function_option, get_options, value_option
 
@@ -64,7 +64,7 @@ class FunctionOptions:
     complex_func: Callable[[str], bool] | None = field(default=None, metadata=function_option("Help text for complex function option."))
 
 
-_CONVERSIONS: list[tuple[type[Any], str, Any]] = [
+_CONVERSIONS: Final[Sequence[tuple[type[Any], str, Any]]] = [
     (bool, "False", False),
     (bool, "1", True),
     (complex, "1+2j", complex(1, 2)),

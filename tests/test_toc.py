@@ -7,11 +7,12 @@ Copyright 2022-2026, Levente Hunyadi
 """
 
 import unittest
+from typing import Final
 
 from md2conf.toc import TableOfContentsBuilder, TableOfContentsEntry, headings, unique_title
 from tests.utility import TypedTestCase
 
-markdown_content = """
+_MARKDOWN_CONTENT: Final[str] = """
 # Section 1
 
 #### Section 1.1
@@ -116,11 +117,11 @@ class TestTableOfContents(TypedTestCase):
         self.assertEqual(expected, builder.tree)
         self.assertEqual(builder.get_title(), "Title")
 
-        self.assertIsNone(unique_title(markdown_content))
+        self.assertIsNone(unique_title(_MARKDOWN_CONTENT))
 
     def test_headings(self) -> None:
         builder = TableOfContentsBuilder()
-        for heading in headings(markdown_content.splitlines(keepends=True)):  # spellchecker:disable-line
+        for heading in headings(_MARKDOWN_CONTENT.splitlines(keepends=True)):  # spellchecker:disable-line
             level, text = heading
             builder.add(level, text)
 

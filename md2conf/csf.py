@@ -8,9 +8,10 @@ Copyright 2022-2026, Levente Hunyadi
 
 import importlib.resources as resources
 import re
-from collections.abc import Generator
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Final
 
 import lxml.etree as ET
 from lxml.builder import ElementMaker
@@ -18,7 +19,7 @@ from lxml.builder import ElementMaker
 ElementType = ET._Element  # pyright: ignore [reportPrivateUsage]
 
 # XML namespaces typically associated with Confluence Storage Format documents
-_NAMESPACES = {
+_NAMESPACES: Final[Mapping[str, str]] = {
     "ac": "http://atlassian.com/content",
     "ri": "http://atlassian.com/resource/identifier",
 }
@@ -259,7 +260,7 @@ def normalize_inline(elem: ElementType) -> None:
 
 
 # elements in which whitespace is normalized
-_NORMALIZED_ELEMENTS = [
+_NORMALIZED_ELEMENTS: Final[Sequence[str]] = [
     "a",
     "b",
     "blockquote",
@@ -291,7 +292,8 @@ _NORMALIZED_ELEMENTS = [
 ]
 
 # elements that are recursed into for whitespace normalization
-_PASSTHROUGH_ELEMENTS = _NORMALIZED_ELEMENTS + [
+_PASSTHROUGH_ELEMENTS: Final[Sequence[str]] = [
+    *_NORMALIZED_ELEMENTS,
     "ol",
     "table",
     "tbody",

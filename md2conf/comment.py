@@ -11,11 +11,12 @@ from collections.abc import Iterator
 from copy import deepcopy
 from difflib import SequenceMatcher
 from enum import Enum
+from typing import Final
 
 from .csf import AC_ATTR, AC_ELEM, ElementType
 from .xml import ElementComparator, ElementComparatorOptions, WrapVisitor, get_element_spans, unwrap_substitute
 
-_COMMENT_MARKER = AC_ATTR("inline-comment-marker")
+COMMENT_MARKER: Final[str] = AC_ATTR("inline-comment-marker")
 
 
 class MergeResult(Enum):
@@ -30,7 +31,7 @@ class MergeResult(Enum):
 def _has_comment_as_descendant(node: ElementType) -> bool:
     "True if any descendant of the node contains an inline comment marker."
 
-    return next(node.iter(_COMMENT_MARKER), None) is not None
+    return next(node.iter(COMMENT_MARKER), None) is not None
 
 
 def is_heading(node: ElementType) -> bool:
@@ -130,7 +131,7 @@ class CommentMerger:
 
             md_text = "".join(md_node.itertext())
             cf_text = "".join(cf_node.itertext())
-            spans = get_element_spans(_COMMENT_MARKER, cf_node)
+            spans = get_element_spans(COMMENT_MARKER, cf_node)
             blocks = SequenceMatcher(None, md_text, cf_text).get_matching_blocks()
             for span in spans:
                 ref = span.element.get(AC_ATTR("ref"))

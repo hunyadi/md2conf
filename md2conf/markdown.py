@@ -8,7 +8,7 @@ Copyright 2022-2026, Levente Hunyadi
 
 import re
 import xml.etree.ElementTree
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 
 import markdown
 
@@ -136,7 +136,7 @@ class PythonMarkdownHTMLConverter(markdown.Markdown, MarkdownHTMLConverter):
         return html
 
 
-_CONVERTER = PythonMarkdownHTMLConverter()
+_CONVERTER: Final[MarkdownHTMLConverter] = PythonMarkdownHTMLConverter()
 
 
 def markdown_to_html(content: str) -> str:
