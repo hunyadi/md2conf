@@ -741,6 +741,10 @@ class SynchronizingProcessor(Processor):
 
         document = path.read_text(encoding="utf-8")
 
+        # keep byte order mark (if any) at the beginning of the file
+        byte_order_mark = "\ufeff" if document.startswith("\ufeff") else ""
+        document = document.removeprefix(byte_order_mark)
+
         # Insert identifiers after optional front-matter, preserving it as author-managed metadata.
         index = 0
         if document.startswith("---\n"):
@@ -766,7 +770,7 @@ class SynchronizingProcessor(Processor):
                 raise ArgumentError(f"unsupported Confluence object type for Markdown metadata: {object_type.value}")
 
         metadata = f"<!-- {identifier}: {object_id} -->\n<!-- confluence-space-key: {space_key} -->\n"
-        document = f"{document[:index]}{metadata}{document[index:]}"
+        document = f"{byte_order_mark}{document[:index]}{metadata}{document[index:]}"
         path.write_text(document, encoding="utf-8")
 
 

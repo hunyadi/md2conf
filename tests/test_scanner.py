@@ -148,6 +148,13 @@ class TestScanner(TypedTestCase):
         self.assertEqual(props.title, "Markdown example document")
         self.assertEqual(props.tags, ["markdown", "confluence", "md", "wiki"])
 
+    def test_byte_order_mark(self) -> None:
+        document = Scanner().parse("\ufeff" + _ID_SPACE_TITLE)
+        self.assertEqual(document, Scanner().parse(_ID_SPACE_TITLE))
+
+        document = Scanner().parse("\ufeff" + _ID_ONLY)
+        self.assertTrue(document.text.startswith("# Title\n"))
+
     def test_mermaid_frontmatter(self) -> None:
         properties = MermaidScanner().read(_MERMAID_FRONTMATTER)
         if properties.config is None:
