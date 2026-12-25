@@ -1,0 +1,17 @@
+<ac:structured-macro ac:name="info" ac:schema-version="1">
+  <ac:rich-text-body>
+    <p>This page has been generated with a tool.</p>
+  </ac:rich-text-body>
+</ac:structured-macro>
+<h2>Encoding</h2>
+<p>Characters outside of the ASCII range are also supported: e.g. árvíztűrő tükörfúrógép.</p>
+<ul>
+  <li><p>Cyrillic: Кириллица</p></li>
+  <li><p>Greek: Ελληνικά</p></li>
+  <li><p>Hebrew: עברית</p></li>
+  <li><p>Japanese: 日本語</p></li>
+  <li><p>Korean: 한글</p></li>
+  <li><p>Hiragana: ひらがな</p></li>
+  <li><p>Katakana: カタカナ</p></li>
+  <li><p>Kanji: 漢字</p></li>
+</ul>

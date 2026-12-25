@@ -17,6 +17,7 @@ from md2conf.attachment import EmbeddedFileData, ImageData, attachment_name
 from md2conf.compatibility import override, path_relative_to
 from md2conf.csf import AC_ATTR, AC_ELEM, ElementType
 from md2conf.diagram import DiagramExtension
+from md2conf.encoding import read_text
 from md2conf.extension import ExtensionOptions, ImageGenerator, MarketplaceExtension, MarketplaceExtensionFactory
 from md2conf.formatting import ImageAttributes
 
@@ -50,7 +51,7 @@ class MermaidExtension(DiagramExtension):
     def transform_image(self, absolute_path: Path, attrs: ImageAttributes) -> ElementType:
         relative_path = path_relative_to(absolute_path, self.base_dir)
         if self.options.render:
-            content = absolute_path.read_text(encoding="utf-8")
+            content = read_text(absolute_path)
             config = self._extract_mermaid_config(content)
             image_data = render_diagram(content, self.generator.options.output_format, config=config)
             return self.generator.transform_attached_data(image_data, attrs, relative_path=relative_path)

@@ -21,6 +21,7 @@ from md2conf.collection import ConfluencePageCollection, ConfluenceUserCollectio
 from md2conf.compatibility import override
 from md2conf.converter import ConfluenceDocument, ConfluenceDocumentFactory
 from md2conf.csf import canonicalize
+from md2conf.encoding import read_text
 from md2conf.latex import LATEX_ENABLED
 from md2conf.markdown import PythonMarkdownHTMLConverter
 from md2conf.matcher import Matcher, MatcherOptions
@@ -48,7 +49,7 @@ def substitute(root_dir: Path, content: str) -> str:
 
         relative_path = m.group(1)
         absolute_path = root_dir / relative_path
-        file_content = absolute_path.read_text(encoding="utf-8").rstrip()
+        file_content = read_text(absolute_path).rstrip()
         hash = hashlib.md5(file_content.encode()).hexdigest()
         extension = absolute_path.suffix if absolute_path.suffix != ".puml" else ".svg"
         return attachment_name(f"embedded_{hash}{extension}")
@@ -61,7 +62,7 @@ def substitute(root_dir: Path, content: str) -> str:
 
         relative_path = m.group(1)
         absolute_path = root_dir / relative_path
-        file_content = absolute_path.read_text(encoding="utf-8").rstrip()
+        file_content = read_text(absolute_path).rstrip()
         return compress_plantuml_data(file_content)
 
     data_pattern = re.compile(r"DATA\(([^()]+)\)")
@@ -79,7 +80,7 @@ def substitute(root_dir: Path, content: str) -> str:
         if dims is not None:
             width, height = dims
         else:
-            file_content = absolute_path.read_text(encoding="utf-8").rstrip()
+            file_content = read_text(absolute_path).rstrip()
             svg_data = render_diagram(file_content, "svg")
             dims = get_svg_dimensions(svg_data)
             if dims is not None:
@@ -189,6 +190,25 @@ class TestConversion(TypedTestCase):
                     self.source_dir / f"{name}.md",
                     ProcessorOptions(converter=converter_options, line_numbers=True),
                 )
+                actual = standardize(doc.xhtml())
+                self.assertEqual(actual, expected)
+
+    def test_encoding(self) -> None:
+        with open(self.target_dir / "encoding" / "utf.xml", "r", encoding="utf-8") as f:
+            expected = substitute(self.target_dir, f.read())
+
+        encoding_dir = self.source_dir / "encoding"
+        for entry in os.scandir(encoding_dir):
+            if not entry.is_file() or not entry.name.endswith(".md"):
+                continue
+
+            name, _ = os.path.splitext(entry.name)
+            with self.subTest(name=name):
+                doc = self.create_document(
+                    encoding_dir / entry.name,
+                    ProcessorOptions(),
+                )
+                self.assertEqual(doc.title, "Encoding")
                 actual = standardize(doc.xhtml())
                 self.assertEqual(actual, expected)
 

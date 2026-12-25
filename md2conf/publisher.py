@@ -31,6 +31,7 @@ from .comment import MergeResult, merge_comments, remove_comments
 from .compatibility import LiteralString, override, path_relative_to
 from .converter import ConfluenceDocument, apply_generated_by_template, get_orderless_elements, get_volatile_attributes, get_volatile_elements
 from .csf import ElementType, elements_from_string, elements_to_string
+from .encoding import read_text_encoding, write_text_encoding
 from .environment import ArgumentError, ConfluenceAPIVersionMismatch, PageError
 from .metadata import ConfluencePageMetadata
 from .options import ConfluencePageID, ProcessorOptions
@@ -739,7 +740,7 @@ class SynchronizingProcessor(Processor):
         Writes the Confluence object ID and space key at the beginning of the Markdown file.
         """
 
-        document = path.read_text(encoding="utf-8")
+        document, encoding = read_text_encoding(path)
 
         # Insert identifiers after optional front-matter, preserving it as author-managed metadata.
         index = 0
@@ -767,7 +768,7 @@ class SynchronizingProcessor(Processor):
 
         metadata = f"<!-- {identifier}: {object_id} -->\n<!-- confluence-space-key: {space_key} -->\n"
         document = f"{document[:index]}{metadata}{document[index:]}"
-        path.write_text(document, encoding="utf-8")
+        write_text_encoding(path, document, encoding)
 
 
 class SynchronizingProcessorFactory(ProcessorFactory):

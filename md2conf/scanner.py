@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Literal, TypeVar
 
 from .coalesce import coalesce_dataclass
+from .encoding import read_text
 from .frontmatter import extract_frontmatter_json, extract_value
 from .options_converter import LayoutOptions
 from .serializer import JsonType, json_to_object
@@ -88,7 +89,7 @@ class Scanner:
         Extracts essential properties from a Markdown document.
         """
 
-        text = absolute_path.read_text(encoding="utf-8")
+        text = read_text(absolute_path)
         return self.parse(text)
 
     def parse(self, text: str) -> ScannedDocument:

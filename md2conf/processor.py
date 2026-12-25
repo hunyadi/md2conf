@@ -20,6 +20,7 @@ from .api_types import ConfluenceContentType, ConfluenceTypedID
 from .collection import ConfluencePageCollection, ConfluenceUserCollection
 from .compatibility import Self
 from .converter import ConfluenceDocument, ConfluenceDocumentFactory
+from .encoding import read_file
 from .environment import ArgumentError
 from .markdown import PythonMarkdownHTMLConverter
 from .matcher import DirectoryEntry, FileEntry, Matcher, MatcherOptions
@@ -165,7 +166,7 @@ class Processor:
 
         self.global_properties = {}
         if self.options.global_properties is not None:
-            with open(self.options.global_properties, "r", encoding="utf-8") as f:
+            with read_file(self.options.global_properties) as f:
                 data = yaml.safe_load(f)
                 if not isinstance(data, dict):
                     raise ValueError("expected: YAML/JSON dictionary of Confluence content properties")
@@ -381,8 +382,7 @@ class Processor:
         LOGGER.info("Indexing file: %s", path)
 
         # extract information from a Markdown document found in a local directory.
-        text = path.read_text(encoding="utf-8")
-        document = Scanner().parse(text)
+        document = Scanner().read(path)
         props = document.properties
         if props.page_id is not None and props.folder_id is not None:
             raise ProcessorError(f"expected: only one of `page_id` and `folder_id` in {path}")

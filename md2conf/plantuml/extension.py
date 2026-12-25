@@ -17,6 +17,7 @@ from md2conf.attachment import EmbeddedFileData, ImageData, attachment_name
 from md2conf.compatibility import override, path_relative_to
 from md2conf.csf import AC_ATTR, AC_ELEM, ElementType
 from md2conf.diagram import DiagramExtension
+from md2conf.encoding import read_text
 from md2conf.extension import ExtensionOptions, ImageGenerator, MarketplaceExtension, MarketplaceExtensionFactory
 from md2conf.formatting import ImageAttributes
 from md2conf.svg import get_svg_dimensions
@@ -50,7 +51,7 @@ class PlantUMLExtension(DiagramExtension):
     @override
     def transform_image(self, absolute_path: Path, attrs: ImageAttributes) -> ElementType:
         relative_path = path_relative_to(absolute_path, self.base_dir)
-        content = absolute_path.read_text(encoding="utf-8")
+        content = read_text(absolute_path)
         return self._transform_plantuml(content, attrs, relative_path)
 
     @override
