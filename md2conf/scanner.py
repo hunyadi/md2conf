@@ -96,6 +96,9 @@ class Scanner:
         Extracts essential properties from a Markdown document.
         """
 
+        # a byte order mark would hide front-matter or a heading at the beginning of the document
+        text = text.removeprefix("\ufeff")
+
         # extract Confluence page ID
         page_id, text = extract_value(_PAGE_ID_REGEXP, text)
 

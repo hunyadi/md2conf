@@ -281,6 +281,22 @@ class TestPublisher(unittest.TestCase):
                 api.delete_page(page.id)
             self.assertEqual(api.get_page_count(), 1)
 
+    def test_update_with_byte_order_mark(self) -> None:
+        with _create_temporary_directory() as source_dir, MockConfluenceAPI() as api:
+            path = source_dir / "index.md"
+            path.write_text("---\ntitle: Product Guide\n---\n\nText\n", encoding="utf-8-sig")
+
+            options = self.get_processor_options(api, keep_hierarchy=False, skip_update=False)
+            Publisher(api, options).process_directory(source_dir)
+
+            # identifiers are inserted after front-matter, and the byte order mark stays at the beginning
+            text = path.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("\ufeff---\ntitle: Product Guide\n---\n<!-- confluence-page-id: "))
+            self.assertEqual(text.count("\ufeff"), 1)
+
+            page = _get_page_for_document(api, path)
+            self.assertEqual(page.title, "Product Guide")
+
     def test_version_message(self) -> None:
         "Checks custom version messages and the default source-path message."
 
