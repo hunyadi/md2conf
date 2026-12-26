@@ -523,6 +523,27 @@ class TestConversion(TypedTestCase):
 
         self.assertIn('ac:name="language">zig<', actual)
 
+    def test_code_language_case_insensitive(self) -> None:
+        """Code block language names are matched case-insensitively, e.g. `Python` and `JSON`."""
+
+        text = "<!-- confluence-page-id: 00000000000 -->\n\n```Python\nx = 1\n```\n\n```JSON\n{}\n```\n\n```C++\nint x;\n```\n"
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".md", dir=self.source_dir, delete=False) as file:
+            path = Path(file.name)
+            self.addCleanup(path.unlink)
+            file.write(text)
+
+        for force_valid_language in (True, False):
+            with self.subTest(force_valid_language=force_valid_language):
+                doc = self.create_document(
+                    path,
+                    ProcessorOptions(converter=ConverterOptions(force_valid_language=force_valid_language)),
+                )
+                actual = doc.xhtml()
+                self.assertIn('ac:name="language">py<', actual)
+                self.assertIn('ac:name="language">json<', actual)
+                self.assertIn('ac:name="language">cpp<', actual)
+                self.assertNotIn('ac:name="language">none<', actual)
+
     def test_many_paragraphs_processing_time(self) -> None:
         """Tests that converting a large document of simple paragraphs remains fast."""
 

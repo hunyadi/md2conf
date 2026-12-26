@@ -937,7 +937,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
                     return extension.transform_fenced(content)
 
             language_id = _LANGUAGES.get(
-                language_name,
+                language_name.lower(),
                 None if self.options.force_valid_language else language_name,
             )
         else:
