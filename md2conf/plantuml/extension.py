@@ -35,7 +35,7 @@ class PlantUMLExtension(DiagramExtension):
 
     @override
     def matches_fenced(self, language: str, content: str) -> bool:
-        return language == "plantuml"
+        return language.casefold() == "plantuml"
 
     def _extract_plantuml_config(self, content: str) -> PlantUMLConfigProperties | None:
         "Extract config from PlantUML YAML front matter configuration."

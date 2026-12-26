@@ -34,7 +34,7 @@ class MermaidExtension(DiagramExtension):
 
     @override
     def matches_fenced(self, language: str, content: str) -> bool:
-        return language == "mermaid"
+        return language.casefold() == "mermaid"
 
     def _extract_mermaid_config(self, content: str) -> MermaidConfigProperties | None:
         """Extract scale from Mermaid YAML front matter configuration."""
