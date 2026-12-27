@@ -12,6 +12,7 @@
 
 ### ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP
 
+<!-- spellchecker: disable-next-line -->
 ### I ♥ Unicode: Кириллица, עברית, 日本語, 한글
 
 ### 😄_😄 emoji

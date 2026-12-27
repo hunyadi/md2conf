@@ -27,6 +27,8 @@ Confluence Storage Format (`structured-macro` with `panel`):
 </ac:structured-macro>
 ```
 
+<!-- spellchecker: disable -->
+
 Confluence Storage Format (`structured-macro` with `noformat`):
 
 ```csf

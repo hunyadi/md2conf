@@ -1,4 +1,5 @@
 ﻿<!-- confluence-page-id: 00000000000 -->
+<!-- spellchecker: disable -->
 
 ## Encoding
 

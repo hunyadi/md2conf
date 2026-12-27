@@ -10,7 +10,7 @@ import sys
 from datetime import datetime, timezone
 from typing import Final, NewType, TypeVar, cast
 
-from cattrs.preconf.json import JsonConverter, make_converter
+from cattrs.preconf.json import JsonConverter, make_converter  # spellchecker: disable-line
 
 JsonType = None | bool | int | float | str | dict[str, "JsonType"] | list["JsonType"]
 JsonComposite = dict[str, "JsonType"] | list["JsonType"]

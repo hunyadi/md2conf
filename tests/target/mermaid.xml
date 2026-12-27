@@ -29,8 +29,8 @@
   <ac:parameter ac:name="zoom">fit</ac:parameter>
   <ac:parameter ac:name="revision">1</ac:parameter>
 </ac:structured-macro>
-<h2>Mindmaps</h2>
-<p>Mindmaps are a visual representation of hierarchical information, using branches radiating from a central node to represent relationships between concepts. They are often used for brainstorming, note-taking, and knowledge organization, allowing users to visually map out ideas and connections. Mindmaps can be created using pen and paper or specialized software tools like Mermaid.</p>
+<h2>Mind maps</h2>
+<p>Mind maps are a visual representation of hierarchical information, using branches radiating from a central node to represent relationships between concepts. They are often used for brainstorming, note-taking, and knowledge organization, allowing users to visually map out ideas and connections. Mind maps can be created using pen and paper or specialized software tools like Mermaid.</p>
 <ac:structured-macro ac:name="mermaid-cloud" ac:schema-version="1" data-layout="default" ac:local-id="UUID" ac:macro-id="UUID">
   <ac:parameter ac:name="filename">EMBED(mermaid/mindmap.mmd)</ac:parameter>
   <ac:parameter ac:name="toolbar">bottom</ac:parameter>

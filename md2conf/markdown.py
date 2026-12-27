@@ -107,7 +107,7 @@ class PythonMarkdownHTMLConverter(markdown.Markdown, MarkdownHTMLConverter):
                 "sane_lists",
             ],
             extension_configs={
-                "footnotes": {"BACKLINK_TITLE": ""},  # spellchecker:disable-line
+                "footnotes": {"BACKLINK_TITLE": ""},  # spellchecker: disable-line
                 "pymdownx.arithmatex": {"generic": True, "preview": False, "tex_inline_wrap": ["", ""], "tex_block_wrap": ["", ""]},
                 "pymdownx.emoji": {"emoji_generator": _emoji_generator},
                 "pymdownx.highlight": {

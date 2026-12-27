@@ -59,8 +59,12 @@ A nested list:
 
 A block quote:
 
+<!-- spellchecker: disable -->
+
 > Lorem ipsum dolor sit amet, consectetur adipiscing elit,
 > sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+<!-- spellchecker: enable -->
 
 UTF-8 characters outside of the ASCII range are also supported: e.g. árvíztűrő tükörfúrógép.
 

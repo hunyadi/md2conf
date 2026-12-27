@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 from md2conf.encoding import TextEncoding, read_file, read_text_encoding, write_file_encoding, write_text_encoding
 
+# spellchecker: disable
 _SAMPLE_TEXT = """
 ## Encoding
 
@@ -28,6 +29,7 @@ Characters outside of the ASCII range are also supported: e.g. árvíztűrő tü
 * Katakana: カタカナ
 * Kanji: 漢字
 """
+# spellchecker: enable
 
 
 class TestEncoding(unittest.TestCase):

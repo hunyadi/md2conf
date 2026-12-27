@@ -146,7 +146,7 @@ class PlantUMLExtension(DiagramExtension):
         return AC_ELEM(
             "structured-macro",
             {
-                AC_ATTR("name"): "plantumlcloud",  # spellchecker:disable-line
+                AC_ATTR("name"): "plantumlcloud",  # spellchecker: disable-line
                 AC_ATTR("schema-version"): "1",
                 "data-layout": "default",
                 AC_ATTR("local-id"): local_id,
