@@ -12,7 +12,7 @@ from collections.abc import Iterable
 
 import lxml.etree as ET
 
-from md2conf.csf import ElementType, elements_from_string, normalize_inline
+from md2conf.csf import ElementType, elements_from_string, elements_to_string, normalize_inline
 from md2conf.xml import ElementComparatorOptions, is_xml_equal, unwrap_substitute
 from tests.utility import TypedTestCase
 
@@ -53,6 +53,24 @@ class TestXml(TypedTestCase):
         tree2 = ET.fromstring('<body><p style="display: none;" class="paragraph">to be, or not to be</p></body>')
         self.assertXmlNotEqual(tree1, tree2)
         self.assertXmlEqual(tree1, tree2, skip_attributes={"data-skip"})
+
+    def test_blank_text(self) -> None:
+        # whitespace that separates inline elements is kept
+        for xml in [
+            "<p><b>one</b> <i>two</i> <code>three</code></p>",
+            '<p><a href="#a">one</a>\n<a href="#b">two</a></p>',
+            "<h1><code>one</code> <em>two</em></h1>",
+            "<p><b>one</b><br/>\u00a0<b>two</b></p>",
+            "<p>one <b>two</b> <br/> <i>three</i></p>",
+        ]:
+            with self.subTest(xml=xml):
+                self.assertEqual(elements_to_string(elements_from_string(xml)), xml)
+
+        # whitespace that lays out block elements is removed
+        self.assertEqual(
+            elements_to_string(elements_from_string("<ul>\n<li>\n<p>\n<b>one</b> <i>two</i>\n</p>\n</li>\n</ul>\n<p>three</p>\n")),
+            "<ul><li><p>\n<b>one</b> <i>two</i>\n</p></li></ul><p>three</p>",
+        )
 
     def test_normalize_inline(self) -> None:
         tree1 = ET.fromstring("<li>  </li>")

@@ -61,7 +61,7 @@ _LINE_NUM_REGEXP = re.compile(r'<line-number value="(\d+)"\s?/>')
 _POSITION_REGEXP = re.compile(r",? line \d+(, column \d+)?")
 
 
-def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
+def _elements_from_strings(dtd_path: Path, items: Sequence[str]) -> ElementType:
     """
     Creates an XML document tree from XML fragment strings.
 
@@ -128,7 +128,7 @@ def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
             raise ParseError(f"XML parse error: {message}") from None
 
 
-def elements_from_strings(items: list[str]) -> ElementType:
+def elements_from_strings(items: Sequence[str]) -> ElementType:
     """
     Creates a Confluence Storage Format XML document tree from XML fragment strings.
 
