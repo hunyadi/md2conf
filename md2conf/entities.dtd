@@ -536,7 +536,9 @@
 
 <!-- End embedded .ent file contents -->
 
-<!-- Elements with mixed content, in which the parser keeps whitespace between child elements -->
+
+<!-- Elements in which to retain inline whitespace -->
+
 <!ELEMENT h1 ANY>
 <!ELEMENT h2 ANY>
 <!ELEMENT h3 ANY>

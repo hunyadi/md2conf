@@ -60,6 +60,8 @@ class TestXml(TypedTestCase):
             "<p><b>one</b> <i>two</i> <code>three</code></p>",
             '<p><a href="#a">one</a>\n<a href="#b">two</a></p>',
             "<h1><code>one</code> <em>two</em></h1>",
+            "<ul><li><b>one</b> <i>two</i></li></ul>",
+            "<table><tr><th><b>one</b> <i>two</i></th><td><b>three</b> <i>four</i></td></tr></table>",
             "<p><b>one</b><br/>\u00a0<b>two</b></p>",
             "<p>one <b>two</b> <br/> <i>three</i></p>",
         ]:
@@ -68,10 +70,8 @@ class TestXml(TypedTestCase):
 
         # whitespace that lays out block elements is removed
         self.assertEqual(
-            elements_to_string(
-                elements_from_string("<ul>\n<li><b>one</b> <i>two</i></li>\n</ul>\n<table>\n<tr>\n<td><b>three</b> <i>four</i></td>\n</tr>\n</table>\n")
-            ),
-            "<ul><li><b>one</b> <i>two</i></li></ul><table><tr><td><b>three</b> <i>four</i></td></tr></table>",
+            elements_to_string(elements_from_string("<ul>\n<li>\n<p>\n<b>one</b> <i>two</i>\n</p>\n</li>\n</ul>\n<p>three</p>\n")),
+            "<ul><li>\n<p>\n<b>one</b> <i>two</i>\n</p>\n</li></ul><p>three</p>",
         )
 
     def test_normalize_inline(self) -> None:
