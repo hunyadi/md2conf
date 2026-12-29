@@ -64,13 +64,13 @@ sequenceDiagram
     Alice->John: Yes... John, how are you?
 ```
 
-## Mindmaps
+## Mind maps
 
-Mindmaps are a visual representation of hierarchical information,
+Mind maps are a visual representation of hierarchical information,
 using branches radiating from a central node to represent relationships
 between concepts. They are often used for brainstorming, note-taking,
 and knowledge organization, allowing users to visually map out ideas
-and connections. Mindmaps can be created using pen and paper or
+and connections. Mind maps can be created using pen and paper or
 specialized software tools like Mermaid.
 
 ```mermaid
@@ -79,7 +79,7 @@ mindmap
     Origins
       Long history
       ::icon(fa fa-book)
-      Popularisation
+      Popularization
         British popular psychology author Tony Buzan
     Research
       On effectiveness<br/>and features

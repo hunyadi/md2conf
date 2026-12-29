@@ -15,6 +15,7 @@ from typing import final, overload
 from pathspec import GitIgnoreSpec
 
 from .compatibility import Self
+from .encoding import read_text
 
 
 @dataclass(frozen=True, eq=True)
@@ -147,7 +148,7 @@ class Matcher:
 
         ignore_file = directory / self.options.source
         if os.path.exists(ignore_file):
-            rules = ignore_file.read_text(encoding="utf-8").splitlines()
+            rules = read_text(ignore_file).splitlines()
             spec = GitIgnoreSpec.from_lines(rules)
             self._specs.append((directory, spec))
 

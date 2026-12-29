@@ -40,3 +40,12 @@
     "list": [1,2,3]
 }]]></ac:plain-text-body>
 </ac:structured-macro>
+<p>Language names are matched case-insensitively:</p>
+<ac:structured-macro ac:name="code" ac:schema-version="1">
+  <ac:parameter ac:name="language">py</ac:parameter>
+  <ac:plain-text-body><![CDATA[x = 1]]></ac:plain-text-body>
+</ac:structured-macro>
+<ac:structured-macro ac:name="code" ac:schema-version="1">
+  <ac:parameter ac:name="language">json</ac:parameter>
+  <ac:plain-text-body><![CDATA[{}]]></ac:plain-text-body>
+</ac:structured-macro>

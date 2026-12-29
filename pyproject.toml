@@ -80,6 +80,14 @@ ignore_missing_imports = true
 testpaths = ["tests", "integration_tests"]
 python_files = ["test_*.py"]
 
+[tool.ruff]
+line-length = 160
+extend-exclude = ["tests/source/encoding/**"]
+
+[tool.ruff.lint]
+select = ["B", "C4", "D205", "D400", "E", "F", "I", "ISC", "PERF", "Q", "TID", "UP", "W"]
+ignore = ["UP015"]
+
 [tool.setuptools]
 include-package-data = true
 zip-safe = true
@@ -94,10 +102,3 @@ version = { attr = "md2conf.__version__" }
 [tool.setuptools.package-data]
 "md2conf" = ["entities.dtd", "py.typed"]
 "md2conf.mermaid" = ["puppeteer-config.json"]
-
-[tool.ruff]
-line-length = 160
-
-[tool.ruff.lint]
-select = ["B", "C4", "D205", "D400", "E", "F", "I", "ISC", "PERF", "Q", "TID", "UP", "W"]
-ignore = ["UP015"]

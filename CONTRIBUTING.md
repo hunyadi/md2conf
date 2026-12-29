@@ -132,6 +132,10 @@ gh run watch <run-id> --repo <owner>/<repo>
 
 Verify that all code you have added passes static code checks. Depending on your OS, there is a script for you to use. If using Windows, run `check.bat`, otherwise run `./check.sh`.
 
+### Executing the spell checker
+
+Run `npx --yes cspell "**"` from the repository root. The CLI and the Visual Studio Code *Code Spell Checker* extension share the accepted words in `cspell.json`.
+
 ### Generating documentation
 
 Verify that newly contributed classes, data-classes and functions have a doc-string, including public members, parameters, return values and exceptions raised. You can generate human-readable Markdown documentation with [markdown_doc](https://github.com/hunyadi/markdown_doc):
@@ -219,7 +223,7 @@ To publish images to your own Docker Hub account, configure the following in you
 
 2. **Repository Variables** (Settings → Secrets and variables → Actions → Variables):
    - `DOCKER_USERNAME`: Your Docker Hub username
-   - `DOCKER_IMAGE_NAME`: Your image name (e.g., `yourusername/md2conf`)
+   - `DOCKER_IMAGE_NAME`: Your image name (e.g., `your-user-name/md2conf`)
 
 If `DOCKER_IMAGE_NAME` is not set, it defaults to `leventehunyadi/md2conf`.
 
@@ -234,7 +238,7 @@ For testing Docker builds and documentation updates without creating a release, 
 - Go to: **Actions** → **Publish Docker image** → **Run workflow**
 - Select your branch
 - **Options:**
-  - **Push images to Docker Hub** (true/false): Builds all 4 variants tagged with commit SHA (e.g., `yourusername/md2conf:sha-abc1234-minimal`).
+  - **Push images to Docker Hub** (true/false): Builds all 4 variants tagged with commit SHA (e.g., `your-user-name/md2conf:sha-abc1234-minimal`).
   - **Update DOCKER_HUB.md description** (true/false): Updates the live Docker Hub repository description using the `DOCKER_HUB.md` template.
     - **Note:** This is a **"best-effort"** step only for manual runs. If it fails (e.g., due to insufficient PAT scopes) during manual testing, the workflow will still succeed.
     - **Note:** Production tag-based releases will still fail visibly if the description cannot be updated, ensuring quality for actual releases.

@@ -121,7 +121,7 @@ class TestTableOfContents(TypedTestCase):
 
     def test_headings(self) -> None:
         builder = TableOfContentsBuilder()
-        for heading in headings(_MARKDOWN_CONTENT.splitlines(keepends=True)):  # spellchecker:disable-line
+        for heading in headings(_MARKDOWN_CONTENT.splitlines(keepends=True)):  # spellchecker: disable-line
             level, text = heading
             builder.add(level, text)
 
@@ -172,7 +172,7 @@ class TestTableOfContents(TypedTestCase):
         ]
         for content, expected_headings, expected_title in cases:
             with self.subTest(content=content):
-                self.assertEqual(list(headings(content.splitlines(keepends=True))), expected_headings)
+                self.assertEqual(list(headings(content.splitlines(keepends=True))), expected_headings)  # spellchecker: disable-line
                 self.assertEqual(unique_title(content), expected_title)
 
 

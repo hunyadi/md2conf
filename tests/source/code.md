@@ -42,3 +42,13 @@ A code block in JSON:
     "list": [1,2,3]
 }
 ```
+
+Language names are matched case-insensitively:
+
+```Python
+x = 1
+```
+
+```JSON
+{}
+```

@@ -75,11 +75,13 @@ FROM runtime-base AS mermaid-deps
 
 # Install Mermaid dependencies
 # https://github.com/mermaid-js/mermaid-cli/blob/master/install-dependencies.sh
+# spellchecker: disable
 RUN apk add --update nodejs npm chromium \
         font-noto-cjk font-noto-emoji terminus-font \
         ttf-dejavu ttf-freefont ttf-font-awesome \
         ttf-inconsolata ttf-linux-libertine \
     && fc-cache -f
+# spellchecker: enable
 
 # Install mermaid-cli
 ARG MERMAID_VERSION

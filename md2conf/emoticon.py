@@ -15,8 +15,8 @@ _EMOJI_TO_EMOTICON: Final[Mapping[str, str]] = {
     "slight_frown": "sad",
     "slight_smile": "smile",
     "stuck_out_tongue": "cheeky",
-    "thumbsdown": "thumbs-down",  # spellchecker:disable-line
-    "thumbsup": "thumbs-up",  # spellchecker:disable-line
+    "thumbsdown": "thumbs-down",  # spellchecker: disable-line
+    "thumbsup": "thumbs-up",  # spellchecker: disable-line
     "wink": "wink",
 }
 

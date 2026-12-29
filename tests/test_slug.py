@@ -49,8 +49,8 @@ _CURRENCY_SYMBOLS: Final[Sequence[str]] = [
     "₳",  # Austral
     "₴",  # Hryvnia
     "₵",  # Cedi
-    "₶",  # Livre tournois
-    "₷",  # Spesmilo
+    "₶",  # Livre tournois  # spellchecker: disable-line
+    "₷",  # Spesmilo  # spellchecker: disable-line
     "₸",  # Tenge
     "₹",  # Indian rupee
     "₺",  # Turkish lira
@@ -59,7 +59,7 @@ _CURRENCY_SYMBOLS: Final[Sequence[str]] = [
     "₽",  # Russian ruble
     "₾",  # Georgian lari
     "₿",  # Bitcoin
-    "꠸",  # Syloti rupee
+    "꠸",  # Syloti rupee  # spellchecker: disable-line
     "﷼",  # Rial
 ]
 
@@ -70,7 +70,7 @@ class TestSlug(TypedTestCase):
         self.assertEqual(title_to_identifier("What's New in v2.0?"), "whats-new-in-v20")
         self.assertEqual(title_to_identifier("C++ & C# Comparison"), "c-c-comparison")
         self.assertEqual(title_to_identifier("Hello -- World!!"), "hello----world")
-        self.assertEqual(title_to_identifier("árvíztűrő tükörfúrógép"), "rvztr-tkrfrgp")  # spellchecker:disable-line
+        self.assertEqual(title_to_identifier("árvíztűrő tükörfúrógép"), "rvztr-tkrfrgp")  # spellchecker: disable-line
 
     def test_title_to_ascii_slug(self) -> None:
         self.assertEqual(title_to_ascii_slug("  This is  a Heading  "), "this-is-a-heading")
