@@ -61,70 +61,6 @@ _LINE_NUM_REGEXP = re.compile(r'<line-number value="(\d+)"\s?/>')
 _POSITION_REGEXP = re.compile(r",? line \d+(, column \d+)?")
 
 
-# inline elements that are separated by whitespace in rendered text
-_INLINE_ELEMENTS: Final[Sequence[str]] = [
-    "a",
-    "abbr",
-    "b",
-    "cite",
-    "code",
-    "del",
-    "em",
-    "i",
-    "img",
-    "ins",
-    "kbd",
-    "line-number",
-    "mark",
-    "q",
-    "s",
-    "samp",
-    "small",
-    "span",
-    "strong",
-    "sub",
-    "sup",
-    "time",
-    "u",
-    "var",
-    "x-emoji",
-    AC_ATTR("emoticon"),
-    AC_ATTR("image"),
-    AC_ATTR("inline-comment-marker"),
-    AC_ATTR("link"),
-]
-
-
-def _is_blank(text: str | None) -> bool:
-    "True if there is no text other than XML whitespace, which does not include non-breaking space."
-
-    return not text or not text.strip(" \t\r\n")
-
-
-def _is_inline(elem: ElementType | None) -> bool:
-    return elem is not None and elem.tag in _INLINE_ELEMENTS
-
-
-def _remove_blank_text(root: ElementType) -> None:
-    """
-    Removes whitespace that only serves to lay out XML elements.
-
-    Whitespace between two elements is kept if both are inline, e.g. `<b>one</b> <i>two</i>`, or if their parent also has text.
-    """
-
-    for elem in root.iter(ET.Element):
-        if len(elem) < 1 or not _is_blank(elem.text):
-            continue
-
-        elem.text = None
-        if not all(_is_blank(child.tail) for child in elem):
-            continue
-
-        for child in elem:
-            if elem is root or not (_is_inline(child) and _is_inline(child.getnext())):
-                child.tail = None
-
-
 def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
     """
     Creates an XML document tree from XML fragment strings.
@@ -140,7 +76,7 @@ def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
     """
 
     parser = ET.XMLParser(
-        remove_blank_text=False,  # would also remove the space between inline elements
+        remove_blank_text=True,
         remove_comments=True,
         strip_cdata=False,
         load_dtd=True,
@@ -156,7 +92,7 @@ def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
     data.append("</root>")
 
     try:
-        root = ET.fromstringlist(data, parser=parser)
+        return ET.fromstringlist(data, parser=parser)
     except ET.XMLSyntaxError as ex:
         # extract informative error message from exception object
         message = _POSITION_REGEXP.sub("", ex.msg)  # line and column do not map to Markdown source
@@ -190,9 +126,6 @@ def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
             raise ParseError(f"XML parse error in Markdown file between lines {start_line} and {end_line}: {message}") from None
         else:
             raise ParseError(f"XML parse error: {message}") from None
-
-    _remove_blank_text(root)
-    return root
 
 
 def elements_from_strings(items: list[str]) -> ElementType:
@@ -376,7 +309,7 @@ _PASSTHROUGH_ELEMENTS: Final[Sequence[str]] = [
 
 
 def normalize_whitespace(elem: ElementType) -> None:
-    "Replaces linefeed with space in contexts where whitespace normalization is permitted."
+    "Replaces linefeed with space in contexts where whitespace normalization is permitted, and removes indentation in list items and table cells."
 
     if not elem.text and len(elem) < 1:
         # empty element
@@ -385,6 +318,14 @@ def normalize_whitespace(elem: ElementType) -> None:
     if elem.tag not in _PASSTHROUGH_ELEMENTS:
         # element whose descendants are to be skipped
         return
+
+    if elem.tag in ["li", "td", "th"] and elem.find("p") is not None:
+        # text is in paragraphs, whitespace between block elements only serves as indentation
+        if elem.text and elem.text.isspace():
+            elem.text = None
+        for child in elem:
+            if child.tail and child.tail.isspace():
+                child.tail = None
 
     if elem.tag in _NORMALIZED_ELEMENTS:
         if elem.text:

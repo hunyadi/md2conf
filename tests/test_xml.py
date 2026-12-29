@@ -68,8 +68,10 @@ class TestXml(TypedTestCase):
 
         # whitespace that lays out block elements is removed
         self.assertEqual(
-            elements_to_string(elements_from_string("<ul>\n<li>\n<p>\n<b>one</b> <i>two</i>\n</p>\n</li>\n</ul>\n<p>three</p>\n")),
-            "<ul><li><p><b>one</b> <i>two</i></p></li></ul><p>three</p>",
+            elements_to_string(
+                elements_from_string("<ul>\n<li><b>one</b> <i>two</i></li>\n</ul>\n<table>\n<tr>\n<td><b>three</b> <i>four</i></td>\n</tr>\n</table>\n")
+            ),
+            "<ul><li><b>one</b> <i>two</i></li></ul><table><tr><td><b>three</b> <i>four</i></td></tr></table>",
         )
 
     def test_normalize_inline(self) -> None:
