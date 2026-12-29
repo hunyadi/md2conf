@@ -61,7 +61,7 @@ _LINE_NUM_REGEXP = re.compile(r'<line-number value="(\d+)"\s?/>')
 _POSITION_REGEXP = re.compile(r",? line \d+(, column \d+)?")
 
 
-def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
+def _elements_from_strings(dtd_path: Path, items: Sequence[str]) -> ElementType:
     """
     Creates an XML document tree from XML fragment strings.
 
@@ -128,7 +128,7 @@ def _elements_from_strings(dtd_path: Path, items: list[str]) -> ElementType:
             raise ParseError(f"XML parse error: {message}") from None
 
 
-def elements_from_strings(items: list[str]) -> ElementType:
+def elements_from_strings(items: Sequence[str]) -> ElementType:
     """
     Creates a Confluence Storage Format XML document tree from XML fragment strings.
 
@@ -309,7 +309,7 @@ _PASSTHROUGH_ELEMENTS: Final[Sequence[str]] = [
 
 
 def normalize_whitespace(elem: ElementType) -> None:
-    "Replaces linefeed with space in contexts where whitespace normalization is permitted."
+    "Replaces linefeed with space in contexts where whitespace normalization is permitted, and removes indentation in list items and table cells."
 
     if not elem.text and len(elem) < 1:
         # empty element
@@ -318,6 +318,14 @@ def normalize_whitespace(elem: ElementType) -> None:
     if elem.tag not in _PASSTHROUGH_ELEMENTS:
         # element whose descendants are to be skipped
         return
+
+    if elem.tag in ["li", "td", "th"] and elem.find("p") is not None:
+        # text is in paragraphs, whitespace between block elements only serves as indentation
+        if elem.text and elem.text.isspace():
+            elem.text = None
+        for child in elem:
+            if child.tail and child.tail.isspace():
+                child.tail = None
 
     if elem.tag in _NORMALIZED_ELEMENTS:
         if elem.text:

@@ -535,3 +535,17 @@
 <!ENTITY euro   "&#8364;"> <!--  euro sign, U+20AC NEW -->
 
 <!-- End embedded .ent file contents -->
+
+
+<!-- Elements in which to retain inline whitespace -->
+
+<!ELEMENT h1 ANY>
+<!ELEMENT h2 ANY>
+<!ELEMENT h3 ANY>
+<!ELEMENT h4 ANY>
+<!ELEMENT h5 ANY>
+<!ELEMENT h6 ANY>
+<!ELEMENT li ANY>
+<!ELEMENT p ANY>
+<!ELEMENT td ANY>
+<!ELEMENT th ANY>
