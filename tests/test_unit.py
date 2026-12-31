@@ -119,6 +119,9 @@ class TestUnit(TypedTestCase):
         self.assertEqual(attachment_name("a.png"), "a.png")
         self.assertEqual(attachment_name("a/b.png"), "a_b.png")
         self.assertEqual(attachment_name("../a.png"), "PAR_a.png")
+        self.assertRegex(attachment_name("diagram 1.png"), r"^diagram_1_[0-9a-f]{8}\.png$")
+        self.assertNotEqual(attachment_name("diagram 1.png"), attachment_name("diagram_1.png"))
+        self.assertNotEqual(attachment_name("图表.png"), attachment_name("图片.png"))
         with self.assertRaises(ValueError):
             _ = attachment_name("/path/to/image.png")
 
