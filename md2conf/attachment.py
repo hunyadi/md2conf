@@ -15,6 +15,7 @@ from pathlib import Path
 @dataclass(frozen=True)
 class ImageData:
     path: Path
+    name: str
     description: str | None = None
 
     def __post_init__(self) -> None:
@@ -33,10 +34,28 @@ class AttachmentCatalog:
 
     images: list[ImageData]
     embedded_files: dict[str, EmbeddedFileData]
+    _names: dict[Path, str]
 
     def __init__(self) -> None:
         self.images = []
         self.embedded_files = {}
+        self._names = {}
+
+    def get_name(self, relative_path: Path) -> str:
+        """
+        Attachment name for a file, distinct from the names of other files on the same page.
+
+        A digest of the path is added only if another file already has the name.
+        """
+
+        name = self._names.get(relative_path)
+        if name is None:
+            name = attachment_name(relative_path)
+            if name in self._names.values():
+                digest = hashlib.md5(relative_path.as_posix().encode("utf-8")).hexdigest()[:8]
+                name = f"{Path(name).stem}_{digest}{Path(name).suffix}"
+            self._names[relative_path] = name
+        return name
 
     def add_image(self, data: ImageData) -> None:
         self.images.append(data)
@@ -58,8 +77,6 @@ def attachment_name(ref: Path | str) -> str:
 
     * Alphanumeric characters: 0-9, a-z, A-Z
     * Special characters: hyphen (-), underscore (_), period (.)
-
-    If other characters have to be replaced, a digest of the path is added to keep the names of different files distinct.
     """
 
     if isinstance(ref, Path):
@@ -77,8 +94,4 @@ def attachment_name(ref: Path | str) -> str:
             return _DISALLOWED_CHAR_REGEXP.sub("_", part)
 
     parts = [replace_part(p) for p in path.parts]
-    name = Path(*parts).as_posix().replace("/", "_")
-    if any(_DISALLOWED_CHAR_REGEXP.search(p) for p in path.parts):
-        digest = hashlib.md5(path.as_posix().encode("utf-8")).hexdigest()[:8]
-        name = f"{Path(name).stem}_{digest}{Path(name).suffix}"
-    return name
+    return Path(*parts).as_posix().replace("/", "_")

@@ -24,7 +24,6 @@ from .api_types import (
     ConfluenceStatus,
     ConfluenceTypedID,
 )
-from .attachment import attachment_name
 from .coalesce import coalesce_json
 from .collection import ConfluenceUserCollection
 from .comment import MergeResult, merge_comments, remove_comments
@@ -522,9 +521,8 @@ class SynchronizingProcessor(Processor):
         synchronized: set[str] = set()
 
         # update attachments with relative path
-        base_path = path.parent
         for image_data in document.images:
-            name = attachment_name(path_relative_to(image_data.path, base_path))
+            name = image_data.name
             if name in synchronized:
                 continue
             self._synchronize_attachment(

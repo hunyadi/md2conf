@@ -56,8 +56,8 @@ class MermaidExtension(DiagramExtension):
             image_data = render_diagram(content, self.generator.options.output_format, config=config)
             return self.generator.transform_attached_data(image_data, attrs, relative_path=relative_path)
         else:
-            self.attachments.add_image(ImageData(absolute_path, attrs.alt))
-            mermaid_filename = attachment_name(relative_path)
+            mermaid_filename = self.attachments.get_name(relative_path)
+            self.attachments.add_image(ImageData(absolute_path, mermaid_filename, attrs.alt))
             return self._create_mermaid_embed(mermaid_filename)
 
     @override

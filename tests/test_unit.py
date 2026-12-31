@@ -12,10 +12,11 @@ import logging
 import unittest
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Literal
 
 from md2conf.api_types import ConfluenceChildProperties, ConfluenceContentType, ConfluenceParentType, ConfluenceStatus, ConfluenceTypedID
-from md2conf.attachment import attachment_name
+from md2conf.attachment import AttachmentCatalog, attachment_name
 from md2conf.coalesce import coalesce_dataclass, coalesce_json
 from md2conf.formatting import display_width
 from md2conf.latex import LATEX_ENABLED, render_latex
@@ -119,11 +120,20 @@ class TestUnit(TypedTestCase):
         self.assertEqual(attachment_name("a.png"), "a.png")
         self.assertEqual(attachment_name("a/b.png"), "a_b.png")
         self.assertEqual(attachment_name("../a.png"), "PAR_a.png")
-        self.assertRegex(attachment_name("diagram 1.png"), r"^diagram_1_[0-9a-f]{8}\.png$")
-        self.assertNotEqual(attachment_name("diagram 1.png"), attachment_name("diagram_1.png"))
-        self.assertNotEqual(attachment_name("图表.png"), attachment_name("图片.png"))
         with self.assertRaises(ValueError):
             _ = attachment_name("/path/to/image.png")
+
+    def test_attachment_names_on_page(self) -> None:
+        "Checks if files on a page have distinct attachment names, and only a file whose name is taken has a digest in it."
+
+        catalog = AttachmentCatalog()
+        self.assertEqual(catalog.get_name(Path("diagram 1.png")), "diagram_1.png")
+        self.assertRegex(catalog.get_name(Path("diagram_1.png")), r"^diagram_1_[0-9a-f]{8}\.png$")
+        self.assertEqual(catalog.get_name(Path("diagram 1.png")), "diagram_1.png")
+        self.assertEqual(catalog.get_name(Path("图表.png")), "__.png")
+        self.assertRegex(catalog.get_name(Path("图片.png")), r"^___[0-9a-f]{8}\.png$")
+        self.assertEqual(catalog.get_name(Path("a/b.png")), "a_b.png")
+        self.assertRegex(catalog.get_name(Path("a_b.png")), r"^a_b_[0-9a-f]{8}\.png$")
 
     def test_coalesce_dataclass(self) -> None:
         @dataclass(frozen=True)
