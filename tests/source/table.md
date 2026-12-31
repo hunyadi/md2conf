@@ -58,3 +58,16 @@ Table with image-only header cell
 | <img src="http://confluence.atlassian.com/images/logo/confluence_48_trans.png" width="24" height="24" /> | Value   |
 | -------------------------------------------------------------------------------------------------------- | ------- |
 | Icon                                                                                                     | Example |
+
+Table with linked image-only cells
+
+|        |                                                                  |
+| ------ | ---------------------------------------------------------------- |
+| First  | [![First image](figure/raster.png)](https://example.com/first)   |
+| Second | [![Second image](figure/raster.png)](https://example.com/second) |
+
+Table with linked image-only header cell
+
+| [![Header image](figure/raster.png)](https://example.com/header) |
+| ---------------------------------------------------------------- |
+| Example                                                          |

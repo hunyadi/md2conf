@@ -34,5 +34,9 @@
 <ac:image ac:align="left" ac:layout="align-start" ac:original-width="24" ac:original-height="24" ac:custom-width="true" ac:width="24">
   <ri:url ri:value="http://confluence.atlassian.com/images/logo/confluence_48_trans.png"/>
 </ac:image>
+<h2>Linked images</h2>
+<p><a href="https://github.com/hunyadi/md2conf"><ac:image ac:alt="Linked external image"><ri:url ri:value="http://confluence.atlassian.com/images/logo/confluence_48_trans.png"/></ac:image></a></p>
+<p><a href="https://github.com/hunyadi/md2conf"><ac:image ac:width="1" ac:height="1" ac:alt="Linked local image"><ri:attachment ri:filename="figure_raster.png"/></ac:image></a></p>
 <h2>Inline images</h2>
 <p>This is an <ac:image ac:alt="inline image"><ri:url ri:value="http://confluence.atlassian.com/images/logo/confluence_48_trans.png"/></ac:image> at an external location.</p>
+<p>This is <span style="background-color: rgb(254,222,200);">highlighted text with an <ac:image ac:width="1" ac:height="1" ac:alt="inline image"><ri:attachment ri:filename="figure_raster.png"/></ac:image></span> in a sentence.</p>
