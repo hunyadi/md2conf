@@ -26,7 +26,7 @@ from md2conf.latex import LATEX_ENABLED
 from md2conf.markdown import PythonMarkdownHTMLConverter
 from md2conf.matcher import Matcher, MatcherOptions
 from md2conf.mermaid.render import has_mmdc
-from md2conf.metadata import ConfluenceSiteMetadata
+from md2conf.metadata import ConfluencePageMetadata, ConfluenceSiteMetadata
 from md2conf.options import Markdown, ProcessorOptions
 from md2conf.options_converter import ConverterOptions, ImageLayoutOptions, LayoutOptions
 from md2conf.plantuml.render import compress_plantuml_data, has_plantuml, render_diagram
@@ -283,6 +283,28 @@ class TestConversion(TypedTestCase):
             expected = substitute(self.target_dir, f.read())
 
         self.assertEqual(actual, expected)
+
+    def test_nested_content(self) -> None:
+        "Images, links and emoji nested in links, highlighted text and tables are converted, and images are uploaded."
+
+        self.page_metadata.add(
+            self.source_dir / "basic.md",
+            ConfluencePageMetadata(page_id="1234", space_key="SPACE_KEY", title="Basic", synchronized=True),
+        )
+        doc = self.create_document(
+            self.source_dir / "nested.md",
+            ProcessorOptions(converter=ConverterOptions(heading_anchors=True)),
+        )
+        actual = standardize(doc.xhtml())
+
+        with open(self.target_dir / "nested.xml", "r", encoding="utf-8") as f:
+            expected = substitute(self.target_dir, f.read())
+
+        self.assertEqual(actual, expected)
+        self.assertEqual(
+            {image.path.name for image in doc.images},
+            {"raster.png", "raster.jpg", "sample.pdf", "vector.svg"},
+        )
 
     def test_heading_slug(self) -> None:
         doc = self.create_document(
