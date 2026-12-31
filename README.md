@@ -411,8 +411,6 @@ When a link to an absolute URL fully occupies a paragraph, it is automatically t
 <a href="https://github.com/hunyadi/md2conf" data-card-appearance="block">Project page</a>
 ```
 
-A link that contains an image (e.g. a badge) is not transformed into a card but published as a clickable image.
-
 ### Confluence widgets
 
 *md2conf* supports some Confluence widgets. If the appropriate code is found when a Markdown document is processed, it is automatically replaced with Confluence Storage Format XML that produces the corresponding widget.
