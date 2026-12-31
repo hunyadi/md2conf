@@ -18,6 +18,7 @@ from typing import Literal
 from md2conf.api_base import ConfluenceSession
 from md2conf.api_types import ConfluenceFolderProperties, ConfluencePageProperties
 from md2conf.compatibility import override
+from md2conf.converter import ConversionError
 from md2conf.environment import ConfluenceAPIVersionMismatch
 from md2conf.options import ConfluencePageID, ProcessorOptions
 from md2conf.options_converter import ConverterOptions
@@ -244,6 +245,10 @@ class TestPublisher(unittest.TestCase):
             page = api.get_page(api.get_page_properties_by_title("Index").id)
             self.assertIn(f"/pages/{target.id}/My+page", page.content)
             self.assertEqual(api.get_attachment_count(), 2)
+
+            (source_dir / "index.md").write_text("# Index\n\n![image](a%00.png)\n", encoding="utf-8")
+            with self.assertRaises(ConversionError):
+                Publisher(api, self.get_processor_options(api, keep_hierarchy=False, skip_update=False)).process_directory(source_dir)
 
     def test_attachment_sync_modes(self) -> None:
         """Checks whether each attachment synchronization mode updates and removes attachments as configured."""

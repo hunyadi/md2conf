@@ -128,6 +128,12 @@ _MULTIPLE_SPACE_REGEXP: Final[re.Pattern[str]] = re.compile(r"\s\s+")
 _LINE_BREAK: Final[re.Pattern[str]] = re.compile(r"[ \t]*\n[ \t]*")
 
 
+def decode_path(path: str) -> str:
+    "Decodes percent-encoded characters in the path of a relative URL, except for a null character, which no file path can have."
+
+    return unquote(path.replace("%00", "%2500"))
+
+
 def encode_title(text: str) -> str:
     "Converts a title string such that it is safe to embed into a Confluence URL."
 
@@ -654,7 +660,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
 
         # discard original value: relative links always require transformation
         anchor.attrib.pop("href")
-        path = unquote(relative_url.path)
+        path = decode_path(relative_url.path)
         if path.startswith("/"):
             absolute_path = fix_absolute_path(path=Path(path), root_path=self.root_dir).resolve()
         else:
@@ -835,7 +841,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         if is_absolute_url(src):
             return self._transform_external_image(src, attrs)
         else:
-            path = Path(unquote(src))
+            path = Path(decode_path(src))
 
             absolute_path = self._verify_image_path(image, path)
             if absolute_path is None:
