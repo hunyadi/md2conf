@@ -23,6 +23,12 @@
     <p>This is a structured macro panel showing a tip.</p>
   </ac:rich-text-body>
 </ac:structured-macro>
+<ac:structured-macro ac:name="tip" ac:schema-version="1">
+  <ac:rich-text-body>
+    <p><strong>Use <code>code</code> and <em>emphasis</em> in a title</strong></p>
+    <p>This is a structured macro panel with inline formatting in its title.</p>
+  </ac:rich-text-body>
+</ac:structured-macro>
 <ac:structured-macro ac:name="info" ac:schema-version="1">
   <ac:rich-text-body>
     <p><strong>A note</strong></p>
