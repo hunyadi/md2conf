@@ -13,8 +13,18 @@ import unittest
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
+from unittest.mock import patch
 
-from md2conf.api_types import ConfluenceChildProperties, ConfluenceContentType, ConfluenceParentType, ConfluenceStatus, ConfluenceTypedID
+from md2conf.api_types import (
+    ConfluenceChildProperties,
+    ConfluenceContentType,
+    ConfluenceIdentifiedLabel,
+    ConfluenceLabel,
+    ConfluenceParentType,
+    ConfluenceStatus,
+    ConfluenceTypedID,
+)
+from md2conf.api_v2 import ConfluenceSessionV2
 from md2conf.attachment import attachment_name
 from md2conf.coalesce import coalesce_dataclass, coalesce_json
 from md2conf.formatting import display_width
@@ -113,6 +123,24 @@ class TestUnit(TypedTestCase):
 
     def test_parent_type_is_content_type_alias(self) -> None:
         self.assertIs(ConfluenceParentType, ConfluenceContentType)
+
+    def test_update_labels_ignores_case(self) -> None:
+        "Checks if labels with uppercase letters are kept when Confluence returns them in lowercase."
+
+        session = ConfluenceSessionV2.__new__(ConfluenceSessionV2)
+        stored = [ConfluenceIdentifiedLabel(id="1", name="architecture", prefix="global")]
+        with (
+            patch.object(session, "get_labels", return_value=stored),
+            patch.object(session, "add_labels") as add_labels,
+            patch.object(session, "remove_labels") as remove_labels,
+        ):
+            session.update_labels("PAGE_ID", [ConfluenceLabel(name="Architecture", prefix="global")])
+            add_labels.assert_not_called()
+            remove_labels.assert_not_called()
+
+            session.update_labels("PAGE_ID", [ConfluenceLabel(name="Design", prefix="global")])
+            add_labels.assert_called_once_with("PAGE_ID", [ConfluenceLabel(name="design", prefix="global")])
+            remove_labels.assert_called_once_with("PAGE_ID", [ConfluenceLabel(name="architecture", prefix="global")])
 
     def test_attachment(self) -> None:
         self.assertEqual(attachment_name("image"), "image")

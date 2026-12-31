@@ -972,7 +972,8 @@ class ConfluenceSessionShared(ConfluenceSession):
 
     @override
     def update_labels(self, page_id: str, labels: list[ConfluenceLabel], *, keep_existing: bool = False) -> None:
-        new_labels = set(labels)
+        # Confluence stores labels in lowercase
+        new_labels = {ConfluenceLabel(name=label.name.lower(), prefix=label.prefix) for label in labels}
         old_labels = {ConfluenceLabel(name=label.name, prefix=label.prefix) for label in self.get_labels(page_id)}
 
         add_labels = list(new_labels - old_labels)
