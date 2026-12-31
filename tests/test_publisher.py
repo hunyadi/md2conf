@@ -225,6 +225,19 @@ class TestPublisher(unittest.TestCase):
             change_content=False,
         )
 
+    def test_title_without_heading_identifier(self) -> None:
+        """Checks if an explicit heading identifier is left out of the page title."""
+
+        with MockConfluenceAPI() as api, _create_temporary_directory() as source_dir:
+            (source_dir / "index.md").write_text("# My page {#my-page}\n\nText\n", encoding="utf-8")
+
+            options = self.get_processor_options(api, keep_hierarchy=False, skip_update=False)
+            options.converter.heading_anchors = True
+            Publisher(api, options).process_directory(source_dir)
+
+            page = api.get_page_properties_by_title("My page")
+            self.assertEqual(page.title, "My page")
+
     def test_attachment_sync_modes(self) -> None:
         """Checks whether each attachment synchronization mode updates and removes attachments as configured."""
 
