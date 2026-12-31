@@ -5,12 +5,15 @@
 </ac:structured-macro>
 <h2><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">anchors</ac:parameter></ac:structured-macro>Anchors</h2>
 <a href="https://github.com/hunyadi/md2conf" data-card-appearance="block">Project page</a>
+<a href="https://github.com/hunyadi/md2conf" data-card-appearance="block">Project page with bold and code text</a>
 <p><ac:link ac:anchor="subsection-1"><ac:link-body>Link to Subsection 1</ac:link-body></ac:link> | <ac:link ac:anchor="subsection-links"><ac:link-body>Link to Subsection 2</ac:link-body></ac:link> | <ac:link ac:anchor="subsection-empty"><ac:link-body>Link to Subsection 3</ac:link-body></ac:link> | <ac:link ac:anchor="árvíztűrő-tükörfúrógép"><ac:link-body>Link to Subsection 4</ac:link-body></ac:link></p>
 <h3><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">subsection-1</ac:parameter></ac:structured-macro>Subsection 1</h3>
 <p><ac:link ac:anchor="anchors"><ac:link-body>Link to top</ac:link-body></ac:link></p>
+<p><ac:link ac:anchor="anchors"><ac:link-body>Link to top <ac:emoticon ac:name="blue-star" ac:emoji-shortname=":rocket:" ac:emoji-id="1f680" ac:emoji-fallback="🚀"/> with an <ac:image ac:width="200" ac:height="200" ac:alt="image"><ri:attachment ri:filename="vector.svg"/></ac:image></ac:link-body></ac:link></p>
 <h3><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">subsection-links</ac:parameter></ac:structured-macro>Subsection 2</h3>
 <p><ac:link ac:anchor="anchors"><ac:link-body>Link to top</ac:link-body></ac:link></p>
 <p><ac:link><ri:attachment ri:filename="docs_sample.pdf"/><ac:link-body>PDF document</ac:link-body></ac:link></p>
+<p><ac:link><ri:attachment ri:filename="docs_sample.pdf"/><ac:link-body>PDF document <ac:emoticon ac:name="blue-star" ac:emoji-shortname=":books:" ac:emoji-id="1f4da" ac:emoji-fallback="📚"/> with an <ac:image ac:width="1" ac:height="1" ac:alt="image"><ri:attachment ri:filename="figure_raster.png"/></ac:image></ac:link-body></ac:link></p>
 <p><ac:link><ri:attachment ri:filename="docs_sample.docx"/><ac:link-body>Word processor document</ac:link-body></ac:link></p>
 <p><ac:link><ri:attachment ri:filename="docs_sample.xlsx"/><ac:link-body>Spreadsheet document</ac:link-body></ac:link></p>
 <p><ac:link><ri:attachment ri:filename="docs_sample.odt"/><ac:link-body>LibreOffice Writer document</ac:link-body></ac:link></p>

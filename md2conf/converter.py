@@ -312,10 +312,10 @@ def has_meaningful_content(node: ElementType) -> bool:
     """
     True if an element contains visible non-whitespace text or an image.
 
-    Images are treated as visible content even if they lack alt text or title.
+    Images are treated as visible content even if they lack alt text or title, or if they are nested (e.g. in a link).
     """
 
-    return any(text and not text.isspace() for text in node.itertext(with_tail=False)) or any(True for _ in node.iterchildren("img"))
+    return any(text and not text.isspace() for text in node.itertext(with_tail=False)) or any(True for _ in node.iterdescendants("img"))
 
 
 def is_top_level(node: ElementType) -> bool:
@@ -559,8 +559,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         ```
         """
 
-        for e in heading:
-            self.visit(e)
+        self.visit(heading)
 
         identifier: str | None = None
         if len(heading) > 0:
@@ -639,6 +638,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             if self.options.heading_anchors:
                 # <ac:link ac:anchor="anchor"><ac:link-body>...</ac:link-body></ac:link>
                 target = relative_url.fragment.lstrip("#")
+                self.visit(anchor)
                 link_body = AC_ELEM("link-body", {}, *list(anchor))
                 link_body.text = anchor.text
                 link_wrapper = AC_ELEM(
@@ -719,6 +719,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         file_name = attachment_name(path_relative_to(absolute_path, self.base_dir))
         self.attachments.add_image(ImageData(absolute_path))
 
+        self.visit(anchor)
         link_body = AC_ELEM("link-body", {}, *list(anchor))
         link_body.text = anchor.text
         link_wrapper = AC_ELEM(
@@ -765,6 +766,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
     def _transform_card(self, paragraph: ElementType) -> ElementType | None:
         """
         Transforms stand-alone absolute links that fully occupy a paragraph into a preview card.
+
+        Links that contain an image are left as regular links because a card can only show text.
         """
 
         anchor = paragraph[0]
@@ -777,8 +780,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             if link_mention is not None:
                 return link_mention
 
-        if is_absolute_url(url):
-            return HTML("a", {"href": url, "data-card-appearance": "block"}, anchor.text or url)
+        if is_absolute_url(url) and next(anchor.iterdescendants("img"), None) is None:
+            return HTML("a", {"href": url, "data-card-appearance": "block"}, element_to_text(anchor) or url)
 
         return None
 
@@ -1067,7 +1070,6 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         alert, even if the Markdown source had several `[!TYPE]` markers back-to-back in one block-quote.
         """
 
-        # transform the content first, make changes to the element itself only after
         self.visit(blockquote)
 
         if len(blockquote) < 1:
@@ -1103,7 +1105,6 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         This syntax does not use Hugo shortcode.
         """
 
-        # transform the content first, make changes to the element itself only after
         self.visit(blockquote)
 
         if len(blockquote) < 1:
@@ -1271,6 +1272,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         """
         Adds inline highlighting to text.
         """
+
+        self.visit(mark)
 
         attrs = dict(mark.items())
         old_style = attrs.get("style")
