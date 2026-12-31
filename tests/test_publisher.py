@@ -225,6 +225,26 @@ class TestPublisher(unittest.TestCase):
             change_content=False,
         )
 
+    def test_percent_encoded_paths(self) -> None:
+        """Checks if percent-encoded links and images refer to files with a space in their name."""
+
+        with MockConfluenceAPI() as api, _create_temporary_directory() as source_dir:
+            image_data = (Path(__file__).parent / "source" / "figure" / "raster.png").read_bytes()
+            (source_dir / "my image.png").write_bytes(image_data)
+            (source_dir / "my file.pdf").write_bytes(b"%PDF")
+            (source_dir / "my page.md").write_text("# My page\n", encoding="utf-8")
+            (source_dir / "index.md").write_text(
+                "# Index\n\n![image](my%20image.png)\n\n[page](my%20page.md)\n\n[file](my%20file.pdf)\n",
+                encoding="utf-8",
+            )
+
+            Publisher(api, self.get_processor_options(api, keep_hierarchy=False, skip_update=False)).process_directory(source_dir)
+
+            target = api.get_page_properties_by_title("My page")
+            page = api.get_page(api.get_page_properties_by_title("Index").id)
+            self.assertIn(f"/pages/{target.id}/My+page", page.content)
+            self.assertEqual(api.get_attachment_count(), 2)
+
     def test_attachment_sync_modes(self) -> None:
         """Checks whether each attachment synchronization mode updates and removes attachments as configured."""
 
