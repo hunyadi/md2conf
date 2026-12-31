@@ -559,8 +559,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         ```
         """
 
-        for e in heading:
-            self.visit(e)
+        self.visit(heading)
 
         identifier: str | None = None
         if len(heading) > 0:
@@ -1008,8 +1007,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             raise DocumentError(elem, "missing specific admonition type")
         admonition = class_list[0]
 
-        for e in elem:
-            self.visit(e)
+        self.visit(elem)
 
         # <p class="admonition-title">Note</p>
         if "admonition-title" in elem[0].get("class", "").split(" "):
@@ -1071,8 +1069,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         alert, even if the Markdown source had several `[!TYPE]` markers back-to-back in one block-quote.
         """
 
-        for e in blockquote:
-            self.visit(e)
+        self.visit(blockquote)
 
         if len(blockquote) < 1:
             raise DocumentError(blockquote, "empty GitHub alert")
@@ -1107,8 +1104,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         This syntax does not use Hugo shortcode.
         """
 
-        for e in blockquote:
-            self.visit(e)
+        self.visit(blockquote)
 
         if len(blockquote) < 1:
             raise DocumentError(blockquote, "empty GitLab alert")
