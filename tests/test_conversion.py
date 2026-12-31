@@ -12,7 +12,6 @@ import os
 import os.path
 import re
 import tempfile
-import textwrap
 import unittest
 from pathlib import Path
 from time import perf_counter
@@ -226,42 +225,20 @@ class TestConversion(TypedTestCase):
 
         self.assertEqual(actual, expected)
 
-    def test_alert_content(self) -> None:
+    def test_blockquote(self) -> None:
         "Blocks in alerts and admonitions are converted the same way as elsewhere on the page."
 
-        def convert(text: str) -> str:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".md", dir=self.source_dir, delete=False) as file:
-                path = Path(file.name)
-                self.addCleanup(path.unlink)
-                file.write(f"<!-- confluence-page-id: 00000000000 -->\n\n{text}\n")
+        doc = self.create_document(
+            self.source_dir / "blockquote.md",
+            ProcessorOptions(converter=ConverterOptions(heading_anchors=True, render_mermaid=False, render_latex=False)),
+        )
+        self.assertEqual(doc.title, "Blocks in alerts and admonitions")
+        actual = standardize(doc.xhtml())
 
-            converter_options = ConverterOptions(heading_anchors=True, render_latex=False, render_mermaid=False)
-            document = self.create_document(path, ProcessorOptions(generated_by=None, converter=converter_options))
-            return standardize(document.xhtml())
+        with open(self.target_dir / "blockquote.xml", "r", encoding="utf-8") as f:
+            expected = substitute(self.target_dir, f.read())
 
-        blocks = {
-            "code": "```python\nfor name in names:\n    print(name)\n```",
-            "diagram": "```mermaid\ngraph TD\n```",
-            "math": "$$\nx^2\n$$",
-            "heading": "### Heading",
-            "ordered list": "1. first\n2. second",
-            "task list": "- [ ] open\n- [x] done",
-            "table": "| A | B |\n| - | - |\n| 1 | 2 |",
-            "alert": "> [!WARNING]\n> Inner alert",
-            "admonition": "!!! warning\n    Inner admonition",
-        }
-        containers = {
-            "GitHub": ("> [!NOTE]\n> Outer alert", "> "),
-            "GitLab": ("> NOTE: Outer alert", "> "),
-            "admonition": ("!!! note\n    Outer admonition", "    "),
-        }
-        for block_name, block in blocks.items():
-            expected = convert(block)
-            for container_name, (start, prefix) in containers.items():
-                with self.subTest(block=block_name, container=container_name):
-                    content = textwrap.indent(f"\n\n{block}", prefix, lambda _: True)
-                    actual = convert(start + content.removeprefix(prefix))
-                    self.assertIn(f"</p>{expected}</ac:rich-text-body>", actual)
+        self.assertEqual(actual, expected)
 
     def test_task_list_disabled(self) -> None:
         doc = self.create_document(
