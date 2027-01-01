@@ -124,6 +124,36 @@ class TestDocument(TypedTestCase):
         )
         (self.out_dir / "document.html").write_text(document.xhtml(), encoding="utf-8")
 
+    def test_percent_encoded_urls(self) -> None:
+        document_path = self.out_dir / "index.md"
+        document_path.write_text(
+            "[page](my%20page.md)\n\n[heading](#%C3%A9t%C3%A9)\n\n[file](my%20file.pdf)\n\n![image](my%20image.png)\n\n[user](mailto:first%2Blast@example.com)\n",
+            encoding="utf-8",
+        )
+        (self.out_dir / "my file.pdf").touch()
+        shutil.copy(self.sample_dir / "figure" / "interoperability.png", self.out_dir / "my image.png")
+
+        metadata = ConfluencePageCollection()
+        for path, page_id in ((document_path, "INDEX_ID"), (self.out_dir / "my page.md", "PAGE_ID")):
+            metadata.add(path, ConfluencePageMetadata(page_id=page_id, space_key="SPACE_KEY", title="Title", synchronized=False))
+        users = ConfluenceUserCollection()
+        users.add("first+last@example.com", "ACCOUNT_ID")
+
+        _, document = self.document_factory.create(
+            document_path,
+            ProcessorOptions(converter=ConverterOptions(heading_anchors=True, user_mentions=True)),
+            self.out_dir,
+            ConfluenceSiteMetadata(domain="example.com", base_path="/wiki/", space_key="SPACE_KEY"),
+            metadata,
+            users,
+        )
+        self.assertListEqual(document.links, ["my%20page.md"])
+        self.assertListEqual([item.path for item in document.images], [self.out_dir / "my file.pdf", self.out_dir / "my image.png"])
+        xhtml = document.xhtml()
+        self.assertIn("/pages/PAGE_ID/", xhtml)
+        self.assertIn('ac:anchor="été"', xhtml)
+        self.assertIn('ri:account-id="ACCOUNT_ID"', xhtml)
+
 
 if __name__ == "__main__":
     unittest.main()

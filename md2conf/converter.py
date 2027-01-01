@@ -128,12 +128,6 @@ _MULTIPLE_SPACE_REGEXP: Final[re.Pattern[str]] = re.compile(r"\s\s+")
 _LINE_BREAK: Final[re.Pattern[str]] = re.compile(r"[ \t]*\n[ \t]*")
 
 
-def decode_path(path: str) -> str:
-    "Decodes percent-encoded characters in the path of a relative URL, except for a null character, which no file path can have."
-
-    return unquote(path.replace("%00", "%2500"))
-
-
 def encode_title(text: str) -> str:
     "Converts a title string such that it is safe to embed into a Confluence URL."
 
@@ -643,7 +637,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             LOGGER.debug("Found same-page URL: %s", url)
             if self.options.heading_anchors:
                 # <ac:link ac:anchor="anchor"><ac:link-body>...</ac:link-body></ac:link>
-                target = relative_url.fragment.lstrip("#")
+                target = unquote(relative_url.fragment).lstrip("#")
                 self.visit(anchor)
                 link_body = AC_ELEM("link-body", {}, *list(anchor))
                 link_body.text = anchor.text
@@ -660,7 +654,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
 
         # discard original value: relative links always require transformation
         anchor.attrib.pop("href")
-        path = decode_path(relative_url.path)
+        path = unquote(relative_url.path)
         if path.startswith("/"):
             absolute_path = fix_absolute_path(path=Path(path), root_path=self.root_dir).resolve()
         else:
@@ -804,7 +798,11 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         if not self.options.user_mentions:
             return None
 
-        email = url[len("mailto:") :]
+        mail_url = urlparse(url)
+        if mail_url.query:
+            return None  # a mention can't have a subject or a message text
+
+        email = unquote(mail_url.path)
         account_id = self.user_metadata.get(email) if self.user_metadata is not None else None
         if account_id is None:
             return None
@@ -841,7 +839,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         if is_absolute_url(src):
             return self._transform_external_image(src, attrs)
         else:
-            path = Path(decode_path(src))
+            path = Path(unquote(src))
 
             absolute_path = self._verify_image_path(image, path)
             if absolute_path is None:
