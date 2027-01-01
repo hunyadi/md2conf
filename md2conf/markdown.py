@@ -150,8 +150,8 @@ def markdown_to_html(content: str) -> str:
     return _CONVERTER.markdown_to_html(content)
 
 
-# matches the start and end marker of a fenced code block
-_FENCED_CODE_REGEXP = re.compile(r"^\s*(?:`{3,}|~{3,})", re.MULTILINE)
+# matches the start and end marker of a fenced code block, including one in a block quote
+_FENCED_CODE_REGEXP = re.compile(r"^[\s>]*(?:`{3,}|~{3,})", re.MULTILINE)
 
 # matches a regular table row (but not the column alignment row)
 _TABLE_ROW_REGEXP = re.compile(r"^\|\s*([^\s:-]+.*?)\s*\|$", re.MULTILINE)

@@ -38,3 +38,31 @@
     </ac:structured-macro>
   </li>
 </ul>
+<p>A code block in a block quote:</p>
+<blockquote>
+  <ac:structured-macro ac:name="code" ac:schema-version="1">
+    <ac:parameter ac:name="language">bash</ac:parameter>
+    <ac:plain-text-body><![CDATA[cd app
+make install]]></ac:plain-text-body>
+  </ac:structured-macro>
+</blockquote>
+<p>A code block in a nested block quote:</p>
+<blockquote>
+  <blockquote>
+    <ac:structured-macro ac:name="code" ac:schema-version="1">
+      <ac:parameter ac:name="language">none</ac:parameter>
+      <ac:plain-text-body><![CDATA[alice@example.com]]></ac:plain-text-body>
+    </ac:structured-macro>
+  </blockquote>
+</blockquote>
+<p>A code block in an alert:</p>
+<ac:structured-macro ac:name="info" ac:schema-version="1">
+  <ac:rich-text-body>
+    <p>Indentation is kept:</p>
+    <ac:structured-macro ac:name="code" ac:schema-version="1">
+      <ac:parameter ac:name="language">py</ac:parameter>
+      <ac:plain-text-body><![CDATA[def func(n: int) -> str:
+    return str(n)]]></ac:plain-text-body>
+    </ac:structured-macro>
+  </ac:rich-text-body>
+</ac:structured-macro>
