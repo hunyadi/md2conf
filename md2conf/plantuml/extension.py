@@ -76,7 +76,7 @@ class PlantUMLExtension(DiagramExtension):
         else:
             if relative_path is not None:
                 absolute_path = self.base_dir / relative_path
-                self.attachments.add_image(ImageData(absolute_path, self.attachments.get_name(relative_path), attrs.alt))
+                self.attachments.add_image(ImageData(absolute_path, attrs.alt))
 
             # use `structured-macro` with SVG attachment
             if has_plantuml():
@@ -89,7 +89,7 @@ class PlantUMLExtension(DiagramExtension):
 
                 # generate SVG filename and add as attachment
                 if relative_path is not None:
-                    svg_filename = self.attachments.get_name(relative_path.with_suffix(".svg"))
+                    svg_filename = attachment_name(relative_path.with_suffix(".svg"))
                     self.attachments.add_embed(svg_filename, EmbeddedFileData(image_data, attrs.alt))
                 else:
                     plantuml_hash = hashlib.md5(content.encode()).hexdigest()

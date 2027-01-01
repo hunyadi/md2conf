@@ -9,7 +9,7 @@ Copyright 2022-2026, Levente Hunyadi
 import uuid
 from pathlib import Path
 
-from md2conf.attachment import EmbeddedFileData, ImageData
+from md2conf.attachment import EmbeddedFileData, ImageData, attachment_name
 from md2conf.compatibility import override, path_relative_to
 from md2conf.csf import AC_ATTR, AC_ELEM, ElementType
 from md2conf.diagram import DiagramExtension
@@ -47,8 +47,8 @@ class DrawioExtension(DiagramExtension):
             image_data = render_diagram(absolute_path, self.generator.options.output_format)
             return self.generator.transform_attached_data(image_data, attrs, relative_path=relative_path)
         else:
-            image_filename = self.attachments.get_name(relative_path)
-            self.attachments.add_image(ImageData(absolute_path, image_filename, attrs.alt))
+            self.attachments.add_image(ImageData(absolute_path, attrs.alt))
+            image_filename = attachment_name(relative_path)
             return self._create_drawio(image_filename, attrs)
 
     def _transform_drawio_image(self, absolute_path: Path, attrs: ImageAttributes) -> ElementType:
@@ -58,7 +58,7 @@ class DrawioExtension(DiagramExtension):
         else:
             # extract embedded editable diagram and upload as *.drawio
             image_data = extract_diagram(absolute_path)
-            image_filename = self.attachments.get_name(path_relative_to(absolute_path.with_suffix(".xml"), self.base_dir))
+            image_filename = attachment_name(path_relative_to(absolute_path.with_suffix(".xml"), self.base_dir))
             self.attachments.add_embed(image_filename, EmbeddedFileData(image_data, attrs.alt))
 
             return self._create_drawio(image_filename, attrs)

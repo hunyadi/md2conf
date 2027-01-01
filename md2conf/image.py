@@ -91,8 +91,8 @@ class DefaultImageGenerator(ImageGenerator):
                 width, height = dimensions
                 attrs = attrs.with_dimensions(width, height)
 
-        image_name = self.attachments.get_name(path_relative_to(absolute_path, self.base_dir))
-        self.attachments.add_image(ImageData(absolute_path, image_name, attrs.alt))
+        self.attachments.add_image(ImageData(absolute_path, attrs.alt))
+        image_name = attachment_name(path_relative_to(absolute_path, self.base_dir))
         return self._create_attached_image(image_name, attrs)
 
     @overload
@@ -121,7 +121,7 @@ class DefaultImageGenerator(ImageGenerator):
 
         # generate filename
         if relative_path is not None:
-            image_filename = self.attachments.get_name(relative_path.with_suffix(f".{self.options.output_format}"))
+            image_filename = attachment_name(relative_path.with_suffix(f".{self.options.output_format}"))
         elif content is not None:
             image_hash = hashlib.md5(content.encode()).hexdigest()
             image_filename = attachment_name(f"{image_type}_{image_hash}.{self.options.output_format}")

@@ -21,7 +21,7 @@ from urllib.parse import ParseResult, quote_plus, urlparse
 
 import lxml.etree as ET
 
-from .attachment import AttachmentCatalog, EmbeddedFileData, ImageData
+from .attachment import AttachmentCatalog, EmbeddedFileData, ImageData, attachment_name
 from .coalesce import coalesce_dataclass
 from .collection import ConfluencePageCollection as ConfluencePageCollection  # retained for backward compatibility
 from .collection import ConfluenceUserCollection as ConfluenceUserCollection  # retained for backward compatibility
@@ -716,8 +716,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             self._anchor_warn_or_raise(anchor, f"expected: path to file; got: {absolute_path}")
             return None
 
-        file_name = self.attachments.get_name(path_relative_to(absolute_path, self.base_dir))
-        self.attachments.add_image(ImageData(absolute_path, file_name))
+        file_name = attachment_name(path_relative_to(absolute_path, self.base_dir))
+        self.attachments.add_image(ImageData(absolute_path))
 
         self.visit(anchor)
         link_body = AC_ELEM("link-body", {}, *list(anchor))
