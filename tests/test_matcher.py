@@ -74,6 +74,7 @@ class TestMatcher(TypedTestCase):
         expected.remove(Entry("docs", True))
         expected.remove(Entry("ignore.md", False))
         expected.remove(Entry("anchors.md", False))
+        expected.remove(Entry("blockquote.md", False))
         expected.remove(Entry("extension.md", False))
         expected.remove(Entry("missing.md", False))
         expected.remove(Entry("slug.md", False))
