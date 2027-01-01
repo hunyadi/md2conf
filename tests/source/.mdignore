@@ -3,6 +3,7 @@
 docs
 [i][g][n][!abcdefghijklmn]?[e].md*
 anchors.md
+blockquote.md
 extension.md
 missing.md
 slug.md

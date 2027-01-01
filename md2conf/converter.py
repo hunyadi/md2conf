@@ -995,6 +995,9 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         syntax into one of the Confluence structured macros *info*, *tip*, *note*, or *warning*.
         """
 
+        # transform the content first, make changes to the element itself only after
+        self.visit(elem)
+
         if len(elem) < 1:
             raise DocumentError(elem, "empty admonition")
 
@@ -1006,8 +1009,6 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         elif len(class_list) < 1:
             raise DocumentError(elem, "missing specific admonition type")
         admonition = class_list[0]
-
-        self.visit(elem)
 
         # <p class="admonition-title">Note</p>
         if "admonition-title" in elem[0].get("class", "").split(" "):

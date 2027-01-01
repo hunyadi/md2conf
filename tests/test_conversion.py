@@ -225,6 +225,21 @@ class TestConversion(TypedTestCase):
 
         self.assertEqual(actual, expected)
 
+    def test_blockquote(self) -> None:
+        "Blocks in alerts and admonitions are converted the same way as elsewhere on the page."
+
+        doc = self.create_document(
+            self.source_dir / "blockquote.md",
+            ProcessorOptions(converter=ConverterOptions(heading_anchors=True, render_mermaid=False, render_latex=False)),
+        )
+        self.assertEqual(doc.title, "Blocks in alerts and admonitions")
+        actual = standardize(doc.xhtml())
+
+        with open(self.target_dir / "blockquote.xml", "r", encoding="utf-8") as f:
+            expected = substitute(self.target_dir, f.read())
+
+        self.assertEqual(actual, expected)
+
     def test_task_list_disabled(self) -> None:
         doc = self.create_document(
             self.source_dir / "tasklist.md",
