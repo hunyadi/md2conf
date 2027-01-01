@@ -13,6 +13,9 @@
 !!! tip "Tip of the day"
     This is a structured macro panel showing a tip.
 
+!!! tip "Use `code` and *emphasis* in a title"
+    This is a structured macro panel with inline formatting in its title.
+
 !!! note "A note"
     This is a structured macro panel showing a note.
 

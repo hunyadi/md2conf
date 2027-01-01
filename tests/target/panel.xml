@@ -36,6 +36,16 @@
   </ac:rich-text-body>
 </ac:structured-macro>
 <ac:structured-macro ac:name="panel" ac:schema-version="1" ac:macro-id="UUID">
+  <ac:parameter ac:name="panelIconId">1f4a1</ac:parameter>
+  <ac:parameter ac:name="panelIcon">:bulb:</ac:parameter>
+  <ac:parameter ac:name="panelIconText">💡</ac:parameter>
+  <ac:parameter ac:name="bgColor">var(--ds-background-accent-green-subtlest)</ac:parameter>
+  <ac:rich-text-body>
+    <p><strong>Use <code>code</code> and <em>emphasis</em> in a title</strong></p>
+    <p>This is a structured macro panel with inline formatting in its title.</p>
+  </ac:rich-text-body>
+</ac:structured-macro>
+<ac:structured-macro ac:name="panel" ac:schema-version="1" ac:macro-id="UUID">
   <ac:parameter ac:name="panelIconId">1f4dd</ac:parameter>
   <ac:parameter ac:name="panelIcon">:pencil:</ac:parameter>
   <ac:parameter ac:name="panelIconText">📝</ac:parameter>

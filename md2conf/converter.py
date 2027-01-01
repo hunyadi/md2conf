@@ -1012,7 +1012,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
 
         # <p class="admonition-title">Note</p>
         if "admonition-title" in elem[0].get("class", "").split(" "):
-            content = [HTML.p(HTML.strong(elem[0].text or "")), *list(elem[1:])]
+            title = HTML.strong(elem[0].text or "", *list(elem[0]))
+            content = [HTML.p(title), *list(elem[1:])]
             elem.clear(keep_tail=True)
             elem.extend(content)
 
