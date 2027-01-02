@@ -45,7 +45,7 @@ from .png import remove_png_chunks
 from .scanner import ScannedDocument, Scanner
 from .serializer import JsonType
 from .slug import title_to_slug
-from .toc import TableOfContentsBuilder
+from .toc import TableOfContentsBuilder, heading_id_text
 from .uri import is_absolute_url, to_uuid_urn
 from .xml import element_to_text, remove_element
 
@@ -273,25 +273,6 @@ class NodeVisitor(ABC):
 
     @abstractmethod
     def transform(self, child: ElementType) -> ElementType | ElementAction: ...
-
-
-_HEADING_IDENTIFIER_REGEXP = re.compile(r"\s*\{#(?P<id>[^{}]+)\}$")
-
-
-class _HeadingIdentifierMatcher:
-    value: str | None = None
-
-    def __call__(self, match: re.Match[str]) -> str:
-        self.value = match.group("id")
-        return ""
-
-
-def heading_id_text(title: str) -> tuple[str | None, str]:
-    "Extracts an identifier from the heading title text."
-
-    matcher = _HeadingIdentifierMatcher()
-    title = _HEADING_IDENTIFIER_REGEXP.sub(matcher, title, count=1)
-    return matcher.value, title
 
 
 def element_text_starts_with_any(node: ElementType, prefixes: list[str]) -> bool:
@@ -1845,6 +1826,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             case "h1" | "h2" | "h3" | "h4" | "h5" | "h6":
                 level = int(child.tag[1:])
                 title = element_to_text(child)
+                _, title = heading_id_text(title)
                 self.toc.add(level, title)
 
                 if self.options.heading_anchors:

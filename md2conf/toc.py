@@ -10,6 +10,24 @@ import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
+_HEADING_IDENTIFIER_REGEXP = re.compile(r"\s*\{#(?P<id>[^{}]+)\}$")
+
+
+class _HeadingIdentifierMatcher:
+    value: str | None = None
+
+    def __call__(self, match: re.Match[str]) -> str:
+        self.value = match.group("id")
+        return ""
+
+
+def heading_id_text(title: str) -> tuple[str | None, str]:
+    "Extracts an identifier from the heading title text."
+
+    matcher = _HeadingIdentifierMatcher()
+    title = _HEADING_IDENTIFIER_REGEXP.sub(matcher, title, count=1)
+    return matcher.value, title
+
 
 @dataclass(eq=True)
 class TableOfContentsEntry:
@@ -166,6 +184,7 @@ def unique_title(content: str) -> str | None:
 
     builder = TableOfContentsBuilder()
     for heading in headings(content.splitlines(keepends=True)):  # spellchecker: disable-line
-        level, text = heading
-        builder.add(level, text)
+        level, title = heading
+        _, title = heading_id_text(title)
+        builder.add(level, title)
     return builder.get_title()

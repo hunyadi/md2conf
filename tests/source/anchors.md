@@ -1,6 +1,6 @@
 <!-- confluence-page-id: 00000000000 -->
 
-## Anchors
+## Anchors {#top}
 
 [Project page](https://github.com/hunyadi/md2conf)
 
@@ -10,13 +10,13 @@
 
 ### Subsection 1
 
-[Link to top](#anchors)
+[Link to top](#top)
 
-[Link to top :rocket: with an ![image](vector.svg)](#anchors)
+[Link to top :rocket: with an ![image](vector.svg)](#top)
 
 ### Subsection 2 {#subsection-links}
 
-[Link to top](#anchors)
+[Link to top](#top)
 
 [PDF document](docs/sample.pdf)
 
@@ -32,7 +32,7 @@
 
 ### Subsection **3** {#subsection-empty}
 
-[Link to top](#anchors)
+[Link to top](#top)
 
 ### Árvíztűrő tükörfúrógép
 
