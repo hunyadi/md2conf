@@ -22,3 +22,6 @@
 <p><ac:link ac:anchor="anchors"><ac:link-body>Link to top</ac:link-body></ac:link></p>
 <h3><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">árvíztűrő-tükörfúrógép</ac:parameter></ac:structured-macro>Árvíztűrő tükörfúrógép</h3>
 <p>Subsection whose title contains international characters.</p>
+<h3><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">example</ac:parameter></ac:structured-macro>Example</h3>
+<p><ac:link ac:anchor="example-1"><ac:link-body>Link to the second example</ac:link-body></ac:link></p>
+<h3><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">example-1</ac:parameter></ac:structured-macro>Example</h3>

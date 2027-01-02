@@ -10,7 +10,7 @@ import unittest
 from collections.abc import Callable, Sequence
 from typing import Final
 
-from md2conf.slug import title_to_ascii_slug, title_to_common_slug, title_to_identifier, title_to_slug
+from md2conf.slug import UniqueSlugGenerator, title_to_ascii_slug, title_to_common_slug, title_to_identifier, title_to_slug
 from tests.utility import TypedTestCase
 
 _CURRENCY_SYMBOLS: Final[Sequence[str]] = [
@@ -82,6 +82,14 @@ class TestSlug(TypedTestCase):
         self.assertEqual(title_to_ascii_slug("árvíztűrő tükörfúrógép"), "arvizturo-tukorfurogep")
         self.assertEqual(title_to_ascii_slug("ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP"), "arvizturo-tukorfurogep")
         # spellchecker: enable
+
+    def test_unique_slug(self) -> None:
+        generator = UniqueSlugGenerator()
+        titles = ["Example", "Usage", "Example", "example!", "Example 1", "Example 3", "Example"]
+        self.assertListEqual(
+            [generator.generate(title) for title in titles],
+            ["example", "usage", "example-1", "example-2", "example-1-1", "example-3", "example-4"],
+        )
 
     def verify_transformer(self, transformer: Callable[[str], str]) -> None:
         self.assertEqual(transformer("1989.10.23,(_):[_];"), "19891023__")

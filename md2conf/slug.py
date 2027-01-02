@@ -247,3 +247,32 @@ def title_to_slug(title: str) -> str:
     s = get_symbol_matching_regex().sub("", s)
     s = s.replace(" ", "-")
     return s
+
+
+class UniqueSlugGenerator:
+    """
+    Converts section heading titles to same-page anchors that are unique within a document.
+
+    Repeated anchors get a numeric suffix as on GitHub, e.g. `example`, `example-1`, `example-2`.
+    """
+
+    _occurrences: dict[str, int]
+
+    def __init__(self) -> None:
+        self._occurrences = {}
+
+    def generate(self, title: str) -> str:
+        """
+        Converts a section heading title to a unique anchor.
+
+        :param title: Heading title text without formatting.
+        :returns: A slug that this object has not returned before.
+        """
+
+        slug = title_to_slug(title)
+        unique_slug = slug
+        while unique_slug in self._occurrences:
+            self._occurrences[slug] += 1
+            unique_slug = f"{slug}-{self._occurrences[slug]}"
+        self._occurrences[unique_slug] = 0
+        return unique_slug
