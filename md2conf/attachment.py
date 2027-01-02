@@ -6,6 +6,7 @@ Copyright 2022-2026, Levente Hunyadi
 :see: https://github.com/hunyadi/md2conf
 """
 
+import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -57,6 +58,8 @@ def attachment_name(ref: Path | str) -> str:
 
     * Alphanumeric characters: 0-9, a-z, A-Z
     * Special characters: hyphen (-), underscore (_), period (.)
+
+    If other characters have to be replaced, a digest of the path is added to keep the names of different files distinct.
     """
 
     if isinstance(ref, Path):
@@ -74,4 +77,8 @@ def attachment_name(ref: Path | str) -> str:
             return _DISALLOWED_CHAR_REGEXP.sub("_", part)
 
     parts = [replace_part(p) for p in path.parts]
-    return Path(*parts).as_posix().replace("/", "_")
+    name = Path(*parts).as_posix().replace("/", "_")
+    if any(_DISALLOWED_CHAR_REGEXP.search(p) for p in path.parts):
+        digest = hashlib.md5(path.as_posix().encode("utf-8")).hexdigest()[:8]
+        name = f"{Path(name).stem}_{digest}{Path(name).suffix}"
+    return name
