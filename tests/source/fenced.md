@@ -23,3 +23,26 @@ A code block with an unordered list:
   ```
   bob@example.com
   ```
+
+A code block in a block quote:
+
+> ```bash
+> cd app
+> make install
+> ```
+
+A code block in a nested block quote:
+
+> > ~~~
+> > alice@example.com
+> > ~~~
+
+A code block in an alert:
+
+> [!NOTE]
+> Indentation is kept:
+>
+> ```python
+> def func(n: int) -> str:
+>     return str(n)
+> ```
