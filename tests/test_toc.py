@@ -145,6 +145,20 @@ class TestTableOfContents(TypedTestCase):
         ]
         self.assertEqual(expected, builder.tree)
 
+    def test_inline_code_not_fence(self) -> None:
+        """A line that starts with inline code must not hide the headings that follow."""
+
+        content = "# First\n\n```code``` at the start of a paragraph\n\n# Second\n"
+        self.assertEqual([(1, "First"), (1, "Second")], list(headings(content.splitlines(keepends=True))))  # spellchecker: disable-line
+        self.assertIsNone(unique_title(content))
+
+    def test_fence_with_language_does_not_close(self) -> None:
+        """A marker followed by a language does not close a code block."""
+
+        content = "# Title\n\n```\n```python\n# comment\n```\n\n## Section\n"
+        self.assertEqual([(1, "Title"), (2, "Section")], list(headings(content.splitlines(keepends=True))))  # spellchecker: disable-line
+        self.assertEqual(unique_title(content), "Title")
+
     def test_thematic_break_not_empty_heading(self) -> None:
         """A thematic break after a blank line must not become an empty setext heading."""
 
