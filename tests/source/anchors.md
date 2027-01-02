@@ -37,3 +37,9 @@
 ### Árvíztűrő tükörfúrógép
 
 Subsection whose title contains international characters.
+
+### Example
+
+[Link to the second example](#example-1)
+
+### Example

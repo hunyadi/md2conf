@@ -44,7 +44,7 @@ from .plantuml.extension import PlantUMLExtensionFactory
 from .png import remove_png_chunks
 from .scanner import ScannedDocument, Scanner
 from .serializer import JsonType
-from .slug import title_to_slug
+from .slug import UniqueSlugGenerator
 from .toc import TableOfContentsBuilder
 from .uri import is_absolute_url, to_uuid_urn
 from .xml import element_to_text, remove_element
@@ -494,6 +494,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
     base_dir: Path
     root_dir: Path
     toc: TableOfContentsBuilder
+    slugs: UniqueSlugGenerator
     links: list[str]
     attachments: AttachmentCatalog
     site_metadata: ConfluenceSiteMetadata
@@ -522,6 +523,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         self.base_dir = path.parent
         self.root_dir = root_dir
         self.toc = TableOfContentsBuilder()
+        self.slugs = UniqueSlugGenerator()
         self.links = []
         self.attachments = AttachmentCatalog()
         self.site_metadata = site_metadata
@@ -574,7 +576,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
 
         # infer identifier from title text if explicit identifier is not present
         if identifier is None:
-            identifier = title_to_slug(element_to_text(heading))
+            identifier = self.slugs.generate(element_to_text(heading))
 
         anchor = AC_ELEM(
             "structured-macro",

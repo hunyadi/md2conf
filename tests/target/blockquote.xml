@@ -100,7 +100,7 @@
       <ac:parameter ac:name="align">center</ac:parameter>
     </ac:structured-macro>
     <p>Heading:</p>
-    <h4><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">nested-heading</ac:parameter></ac:structured-macro>Nested heading</h4>
+    <h4><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">nested-heading-1</ac:parameter></ac:structured-macro>Nested heading</h4>
     <p>Ordered list:</p>
     <ol start="1">
       <li><p>first</p></li>
@@ -175,7 +175,7 @@
       <ac:parameter ac:name="align">center</ac:parameter>
     </ac:structured-macro>
     <p>Heading:</p>
-    <h4><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">nested-heading</ac:parameter></ac:structured-macro>Nested heading</h4>
+    <h4><ac:structured-macro ac:name="anchor" ac:schema-version="1"><ac:parameter ac:name="">nested-heading-2</ac:parameter></ac:structured-macro>Nested heading</h4>
     <p>Ordered list:</p>
     <ol start="1">
       <li><p>first</p></li>
