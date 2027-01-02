@@ -90,7 +90,7 @@ class TableOfContentsBuilder:
             return None
 
 
-_FENCED_CODE_REGEXP = re.compile(r"^\s*(?:`{3,}|~{3,})", re.MULTILINE)
+_FENCED_CODE_REGEXP = re.compile(r"^(?P<marker>\s*(?:`{3,}|~{3,}))(?P<info>.*)$", re.MULTILINE)
 _ATX_HEADING_REGEXP = re.compile(r"^(#{1,6})\s+(.*?)$", re.MULTILINE)
 _SETEXT_HEADING_REGEXP = re.compile(r"^(=+|-+)\s*?$", re.MULTILINE)
 
@@ -103,13 +103,19 @@ def headings(lines: Iterable[str]) -> Iterator[tuple[int, str]]:
         # fenced code blocks
         fence_match = _FENCED_CODE_REGEXP.match(line)
         if fence_match:
-            marker = fence_match.group()
+            marker = fence_match.group("marker")
+            info = fence_match.group("info")
             if fence_marker is None:
-                fence_marker = marker
-            elif marker == fence_marker:
+                # text with backticks after the opening marker is inline code, e.g. ```code``` in a paragraph
+                if "`" not in marker or "`" not in info:
+                    fence_marker = marker
+                    heading_text = None
+                    continue
+            elif marker == fence_marker and not info.strip():
+                # only a marker without further text closes the code block
                 fence_marker = None
-            heading_text = None
-            continue
+                heading_text = None
+                continue
 
         if fence_marker is not None:
             heading_text = None
