@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import ClassVar, Final
-from urllib.parse import ParseResult, quote_plus, urlparse
+from urllib.parse import ParseResult, quote_plus, unquote, urlparse
 
 import lxml.etree as ET
 
@@ -637,7 +637,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             LOGGER.debug("Found same-page URL: %s", url)
             if self.options.heading_anchors:
                 # <ac:link ac:anchor="anchor"><ac:link-body>...</ac:link-body></ac:link>
-                target = relative_url.fragment.lstrip("#")
+                target = unquote(relative_url.fragment).lstrip("#")
                 self.visit(anchor)
                 link_body = AC_ELEM("link-body", {}, *list(anchor))
                 link_body.text = anchor.text
@@ -654,11 +654,12 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
 
         # discard original value: relative links always require transformation
         anchor.attrib.pop("href")
-        if relative_url.path.startswith("/"):
-            absolute_path = fix_absolute_path(path=Path(relative_url.path), root_path=self.root_dir).resolve()
+        path = unquote(relative_url.path)
+        if path.startswith("/"):
+            absolute_path = fix_absolute_path(path=Path(path), root_path=self.root_dir).resolve()
         else:
             # convert the relative URL to absolute path based on the base path value
-            absolute_path = (self.base_dir / relative_url.path).resolve()
+            absolute_path = (self.base_dir / path).resolve()
 
         # look up the absolute path in the page metadata dictionary to discover the relative path within Confluence that should be used
         if not is_directory_within(absolute_path, self.root_dir):
@@ -797,7 +798,11 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         if not self.options.user_mentions:
             return None
 
-        email = url[len("mailto:") :]
+        mail_url = urlparse(url)
+        if mail_url.query:
+            return None  # a mention can't have a subject or a message text
+
+        email = unquote(mail_url.path)
         account_id = self.user_metadata.get(email) if self.user_metadata is not None else None
         if account_id is None:
             return None
@@ -834,7 +839,7 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
         if is_absolute_url(src):
             return self._transform_external_image(src, attrs)
         else:
-            path = Path(src)
+            path = Path(unquote(src))
 
             absolute_path = self._verify_image_path(image, path)
             if absolute_path is None:
