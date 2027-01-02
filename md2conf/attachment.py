@@ -6,9 +6,24 @@ Copyright 2022-2026, Levente Hunyadi
 :see: https://github.com/hunyadi/md2conf
 """
 
+import importlib.util
 import re
 from dataclasses import dataclass
 from pathlib import Path
+
+if importlib.util.find_spec("anyascii") is None:
+    TRANSLITERATE_ENABLED = False
+
+    def _transliterate(text: str) -> str:
+        return text
+
+else:
+    from anyascii import anyascii
+
+    TRANSLITERATE_ENABLED = True  # pyright: ignore[reportConstantRedefinition]
+
+    def _transliterate(text: str) -> str:
+        return anyascii(text)
 
 
 @dataclass(frozen=True)
@@ -71,7 +86,7 @@ def attachment_name(ref: Path | str) -> str:
         if part == "..":
             return "PAR"
         else:
-            return _DISALLOWED_CHAR_REGEXP.sub("_", part)
+            return _DISALLOWED_CHAR_REGEXP.sub("_", _transliterate(part).replace(" ", "-"))
 
     parts = [replace_part(p) for p in path.parts]
     return Path(*parts).as_posix().replace("/", "_")

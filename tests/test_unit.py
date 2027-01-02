@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Literal
 
 from md2conf.api_types import ConfluenceChildProperties, ConfluenceContentType, ConfluenceParentType, ConfluenceStatus, ConfluenceTypedID
-from md2conf.attachment import attachment_name
+from md2conf.attachment import TRANSLITERATE_ENABLED, attachment_name
 from md2conf.coalesce import coalesce_dataclass, coalesce_json
 from md2conf.formatting import display_width
 from md2conf.latex import LATEX_ENABLED, render_latex
@@ -117,10 +117,18 @@ class TestUnit(TypedTestCase):
     def test_attachment(self) -> None:
         self.assertEqual(attachment_name("image"), "image")
         self.assertEqual(attachment_name("a.png"), "a.png")
+        self.assertEqual(attachment_name("a b.png"), "a-b.png")
         self.assertEqual(attachment_name("a/b.png"), "a_b.png")
         self.assertEqual(attachment_name("../a.png"), "PAR_a.png")
         with self.assertRaises(ValueError):
             _ = attachment_name("/path/to/image.png")
+
+    @unittest.skipUnless(TRANSLITERATE_ENABLED, "anyascii not installed")
+    def test_attachment_transliterate(self) -> None:
+        self.assertEqual(attachment_name("árvíztűrő tükörfúrógép"), "arvizturo-tukorfurogep")
+        self.assertEqual(attachment_name("한글"), "HanGeul")  # spellchecker: disable-line
+        self.assertEqual(attachment_name("ひらがな"), "hiragana")
+        self.assertEqual(attachment_name("カタカナ"), "katakana")
 
     def test_coalesce_dataclass(self) -> None:
         @dataclass(frozen=True)

@@ -58,6 +58,9 @@ dev = [
 formulas = [
     "matplotlib>=3.10"
 ]
+transliterate = [
+    "anyascii>=0.3"
+]
 
 [project.urls]
 "Homepage" = "https://github.com/hunyadi/md2conf"
