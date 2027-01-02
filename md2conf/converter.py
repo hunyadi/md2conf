@@ -1845,6 +1845,8 @@ class ConfluenceStorageFormatConverter(NodeVisitor):
             case "h1" | "h2" | "h3" | "h4" | "h5" | "h6":
                 level = int(child.tag[1:])
                 title = element_to_text(child)
+                if self.options.heading_anchors:
+                    _, title = heading_id_text(title)  # omit explicit identifier
                 self.toc.add(level, title)
 
                 if self.options.heading_anchors:

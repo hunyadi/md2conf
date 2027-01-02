@@ -19,7 +19,7 @@ import yaml
 from .api_types import ConfluenceContentType, ConfluenceTypedID
 from .collection import ConfluencePageCollection, ConfluenceUserCollection
 from .compatibility import Self
-from .converter import ConfluenceDocument, ConfluenceDocumentFactory
+from .converter import ConfluenceDocument, ConfluenceDocumentFactory, heading_id_text
 from .encoding import read_file
 from .environment import ArgumentError
 from .markdown import PythonMarkdownHTMLConverter
@@ -401,6 +401,8 @@ class Processor:
                 raise ProcessorError(f"expected: folder descriptor with no Markdown body: {path}")
 
         title = props.title or (path.parent.name if is_folder else unique_title(document.text))
+        if title is not None and props.title is None and not is_folder and self.options.converter.heading_anchors:
+            _, title = heading_id_text(title)  # omit explicit identifier
 
         object_id: ConfluenceTypedID | None
         if props.page_id is not None:
